@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TARLA | سامانه جامع مدیریت داروخانه گیاه‌پزشکی تارلا</title>
+  <!-- فونت فارسی وزیرمتن و فونت انگلیسی Playfair Display برای برند TARLA -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- آیکون‌های Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'sans-serif'],
+            serifBrand: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            tarla: {
+              dark: '#07241C',
+              emerald: '#0B3B2E',
+              forest: '#0E4A3A',
+              deep: '#123B2B',
+              gold: '#D4AF62',
+              champagne: '#E7C878',
+              ivory: '#F7F4EA',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      background: radial-gradient(circle at top right, #123B2B 0%, #0B3B2E 45%, #07241C 100%);
+      color: #F7F4EA;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* کارت‌های شیشه‌ای لوکس */
+    .glass {
+      background: rgba(14, 74, 58, 0.45);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 175, 98, 0.22);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    .glass-dark {
+      background: rgba(7, 36, 28, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 98, 0.2);
+    }
+    .glass-hover:hover {
+      border-color: rgba(231, 200, 120, 0.55);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35), 0 0 20px rgba(212, 175, 98, 0.12);
+    }
+
+    /* متن گرادیان طلایی */
+    .gold-text {
+      background: linear-gradient(135deg, #C8A24A 0%, #F3E0A6 50%, #D4AF62 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* دکمه طلایی اصلی */
+    .btn-gold {
+      background: linear-gradient(135deg, #E7C878 0%, #D4AF62 55%, #C8A24A 100%);
+      color: #07241C;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+    .btn-gold:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(212, 175, 98, 0.3);
+    }
+
+    /* اسکرول‌بار شیک */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #07241C; }
+    ::-webkit-scrollbar-thumb { background: rgba(212, 175, 98, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(231, 200, 120, 0.75); }
+
+    /* استایل‌های چاپ نسخه و فاکتور رسمی */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      .no-print { display: none !important; }
+      #print-overlay {
+        position: static !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      #print-sheet {
+        box-shadow: none !important;
+        border: 2px solid #0B3B2E !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        border-radius: 8px !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-tarla-gold selection:text-tarla-dark">
+
+  <!-- هاله‌های نور طلایی پس‌زمینه -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden no-print">
+    <div class="absolute -top-32 -right-32 w-[30rem] h-[30rem] rounded-full bg-tarla-champagne/10 blur-3xl"></div>
+    <div class="absolute bottom-0 -left-32 w-[30rem] h-[30rem] rounded-full bg-tarla-gold/10 blur-3xl"></div>
+  </div>
+
+  <!-- چیدمان اصلی: سایدبار راست در دسکتاپ + محتوای تمام‌صفحه -->
+  <div class="relative z-10 flex min-h-screen no-print">
+
+    <!-- ==================== سایدبار دسکتاپ (Desktop Sidebar) ==================== -->
+    <aside class="hidden lg:flex flex-col w-72 shrink-0 glass-dark border-l border-tarla-gold/20 p-5 sticky top-0 h-screen justify-between">
+      <div>
+        <!-- لوگو و نام برند -->
+        <div class="flex items-center gap-3 pb-5 mb-5 border-b border-tarla-gold/20">
+          <div class="w-12 h-12 rounded-xl bg-tarla-emerald border border-tarla-gold/40 flex items-center justify-center shrink-0 shadow-inner">
+            <svg viewBox="0 0 64 64" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 46C12 24 22 10 32 8C42 10 52 24 52 46" stroke="#E7C878" stroke-width="2" stroke-linecap="round"/>
+              <path d="M32 14C22 22 19 34 32 52C45 34 42 22 32 14Z" stroke="#D4AF62" stroke-width="2.2" fill="rgba(212,175,98,0.12)"/>
+              <path d="M23 27H41M32 27V50" stroke="#F3E0A6" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M24 38L32 42M40 38L32 42" stroke="#D4AF62" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-serifBrand text-xl font-bold tracking-widest gold-text leading-none">TARLA</div>
+            <div class="text-xs font-bold text-tarla-ivory mt-1">داروخانه گیاه‌پزشکی تارلا</div>
+          </div>
+        </div>
+
+        <!-- منوی ناوبری -->
+        <nav class="space-y-1.5" id="desktop-nav">
+          <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>داشبورد مدیریتی</span>
+          </button>
+          <button data-tab="gardens" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+            <i data-lucide="trees" class="w-4 h-4"></i><span>باغات و باغداران (CRM)</span>
+          </button>
+          <button data-tab="prescriptions" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+            <i data-lucide="clipboard-plus" class="w-4 h-4"></i><span>پایش و صدور نسخه</span>
+          </button>
+          <button data-tab="inventory" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+            <i data-lucide="boxes" class="w-4 h-4"></i><span>انبارداری هوشمند</span>
+          </button>
+          <button data-tab="invoices" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+            <i data-lucide="receipt" class="w-4 h-4"></i><span>صدور فاکتور و فروش</span>
+          </button>
+          <button data-tab="calendar" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+            <i data-lucide="calendar-days" class="w-4 h-4"></i><span>تقویم فصلی ارومیه</span>
+          </button>
+          <button data-tab="assistant" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+            <i data-lucide="sparkles" class="w-4 h-4"></i><span>دستیار هوشمند تارلا</span>
+          </button>
+          <button data-tab="settings" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+            <i data-lucide="settings" class="w-4 h-4"></i><span>تنظیمات و پشتیبان</span>
+          </button>
+          <button data-tab="guide" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+            <i data-lucide="book-open-check" class="w-4 h-4"></i><span>راهنمای استفاده</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- وضعیت همگام‌سازی ابری و مدیریت -->
+      <div class="pt-4 border-t border-tarla-gold/20 space-y-2.5">
+        <div id="sync-status-desktop" class="flex items-center gap-2 text-xs bg-tarla-emerald/60 border border-tarla-gold/20 rounded-xl px-3 py-2">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span class="text-tarla-ivory/80">در حال اتصال به فضای ابری...</span>
+        </div>
+        <div class="text-[11px] text-tarla-ivory/65 leading-relaxed">
+          <p class="font-bold text-tarla-champagne" id="sidebar-manager">مدیریت: خانم مهندس پرویشی</p>
+          <p dir="ltr" class="text-right font-mono text-tarla-ivory/80" id="sidebar-phone">۰۹۱۴۹۶۸۰۰۱۷</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== محتوای اصلی (Main Area) ==================== -->
+    <div class="flex-1 flex flex-col min-w-0 pb-24 lg:pb-8">
+      <!-- هدر بالایی در موبایل و دسکتاپ -->
+      <header class="glass-dark border-b border-tarla-gold/20 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 sticky top-0 z-30">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="lg:hidden w-9 h-9 rounded-lg bg-tarla-emerald border border-tarla-gold/40 flex items-center justify-center shrink-0">
+            <span class="font-serifBrand text-sm font-bold gold-text">T</span>
+          </div>
+          <div class="min-w-0">
+            <h1 id="page-title" class="text-base sm:text-lg font-extrabold text-tarla-ivory truncate">داشبورد مدیریتی</h1>
+            <p class="text-[11px] text-tarla-ivory/65 truncate hidden sm:block">تارلا؛ دانشِ گیاه، اعتمادِ باغ • سامانه یکپارچه داروخانه گیاه‌پزشکی</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <div id="sync-status-mobile" class="lg:hidden flex items-center gap-1.5 text-[11px] bg-tarla-emerald/70 border border-tarla-gold/25 px-2.5 py-1.5 rounded-lg">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span>ذخیره</span>
+          </div>
+          <button onclick="switchTab('invoices')" class="btn-gold px-3 sm:px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">فاکتور جدید</span>
+            <span class="sm:hidden">فاکتور</span>
+          </button>
+          <a href="tel:09149680017" class="glass px-3 py-2 rounded-xl text-xs text-tarla-champagne flex items-center gap-1.5 hover:bg-tarla-emerald/70 transition">
+            <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+            <span dir="ltr" class="hidden md:inline">۰۹۱۴۹۶۸۰۰۱۷</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- کانتینر صفحات -->
+      <main class="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-6">
+
+        <!-- ==================== ۱. داشبورد مدیریتی ==================== -->
+        <section id="tab-dashboard" class="tab-panel space-y-6">
+          <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4" id="dashboard-kpis"></div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+            <!-- پیگیری‌های امروز -->
+            <div class="xl:col-span-2 glass rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-4 pb-3 border-b border-tarla-gold/20">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="bell-ring" class="w-5 h-5 text-tarla-champagne"></i>
+                  <h2 class="font-bold text-base text-tarla-ivory">پیگیری‌های امروز و بازدیدهای نزدیک</h2>
+                </div>
+                <button onclick="switchTab('prescriptions')" class="text-xs text-tarla-champagne hover:underline flex items-center gap-1">
+                  <span>پایش جدید</span><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div id="dashboard-followups" class="space-y-3"></div>
+            </div>
+
+            <!-- هشدار موجودی کم انبار -->
+            <div class="glass rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-4 pb-3 border-b border-tarla-gold/20">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-300"></i>
+                  <h2 class="font-bold text-base text-tarla-ivory">هشدار موجودی کم انبار</h2>
+                </div>
+                <button onclick="switchTab('inventory')" class="text-xs text-tarla-champagne hover:underline">انبار</button>
+              </div>
+              <div id="dashboard-lowstock" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== ۲. پرونده باغات و باغداران (CRM) ==================== -->
+        <section id="tab-gardens" class="tab-panel hidden space-y-5">
+          <div class="glass rounded-2xl p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+            <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-tarla-gold absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="garden-search" type="text" placeholder="جستجوی نام باغدار، شماره تماس یا منطقه..." class="w-full bg-tarla-dark/70 border border-tarla-gold/25 rounded-xl pr-10 pl-4 py-2.5 text-sm text-tarla-ivory placeholder:text-tarla-ivory/40 focus:outline-none focus:border-tarla-champagne" />
+              </div>
+              <select id="garden-crop-filter" class="bg-tarla-dark/70 border border-tarla-gold/25 rounded-xl px-4 py-2.5 text-sm text-tarla-ivory focus:outline-none focus:border-tarla-champagne">
+                <option value="all">همه محصولات</option>
+                <option value="سیب">سیب</option>
+                <option value="انگور">انگور</option>
+                <option value="هلو و شلیل">هلو و شلیل</option>
+                <option value="گردو">گردو</option>
+                <option value="بادام">بادام</option>
+              </select>
+            </div>
+            <button onclick="openGardenModal()" class="btn-gold px-5 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 shrink-0">
+              <i data-lucide="user-plus" class="w-4 h-4"></i><span>ثبت باغدار جدید</span>
+            </button>
+          </div>
+          <div id="gardens-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ==================== ۳. پایش میدانی و صدور نسخه ==================== -->
+        <section id="tab-prescriptions" class="tab-panel hidden space-y-6">
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <!-- فرم ثبت پایش و محاسبه‌گر -->
+            <div class="xl:col-span-6 space-y-5">
+              <!-- محاسبه‌گر هوشمند سم و کود -->
+              <div class="glass rounded-2xl p-5 border-tarla-champagne/30">
+                <div class="flex items-center gap-2 mb-3">
+                  <i data-lucide="calculator" class="w-5 h-5 text-tarla-champagne"></i>
+                  <h2 class="font-bold text-sm sm:text-base text-tarla-ivory">محاسبه‌گر هوشمند سم و کود (ویژه تانکر و هکتار)</h2>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                  <div>
+                    <label class="block text-tarla-ivory/70 mb-1">مبنای محاسبه</label>
+                    <select id="calc-mode" class="w-full bg-tarla-dark/80 border border-tarla-gold/25 rounded-lg px-2.5 py-2 text-tarla-ivory">
+                      <option value="tank">حجم تانکر (لیتر)</option>
+                      <option value="hectare">مساحت باغ (هکتار)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-tarla-ivory/70 mb-1">مقدار (۱۰۰۰/۲۰۰۰/هکتار)</label>
+                    <input id="calc-amount" type="number" value="1000" min="0" step="0.5" class="w-full bg-tarla-dark/80 border border-tarla-gold/25 rounded-lg px-2.5 py-2 text-tarla-ivory" />
+                  </div>
+                  <div>
+                    <label class="block text-tarla-ivory/70 mb-1">دوز مصرفی</label>
+                    <input id="calc-dose" type="number" value="1.5" min="0" step="0.1" class="w-full bg-tarla-dark/80 border border-tarla-gold/25 rounded-lg px-2.5 py-2 text-tarla-ivory" />
+                  </div>
+                  <div>
+                    <label class="block text-tarla-ivory/70 mb-1">واحد دوز</label>
+                    <select id="calc-unit" class="w-full bg-tarla-dark/80 border border-tarla-gold/25 rounded-lg px-2.5 py-2 text-tarla-ivory">
+                      <option value="در هزار (لیتر/کیلو)">در هزار</option>
+                      <option value="در هکتار (لیتر/کیلو)">در هکتار</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-2 bg-tarla-dark/60 rounded-xl px-4 py-2.5 border border-tarla-gold/20">
+                  <div class="text-xs text-tarla-ivory/80">مقدار دقیق مورد نیاز: <strong id="calc-result" class="text-base text-tarla-champagne mx-1">1.5</strong> <span id="calc-result-unit" class="text-tarla-gold">لیتر / کیلوگرم</span></div>
+                  <button type="button" onclick="calcSpray()" class="text-xs bg-tarla-gold/20 hover:bg-tarla-gold/30 text-tarla-champagne px-3 py-1.5 rounded-lg transition font-semibold">محاسبه دقیق</button>
+                </div>
+              </div>
+
+              <!-- فرم صدور نسخه -->
+              <div class="glass rounded-2xl p-5">
+                <div class="flex items-center gap-2 mb-4 pb-3 border-b border-tarla-gold/20">
+                  <i data-lucide="file-plus-2" class="w-5 h-5 text-tarla-champagne"></i>
+                  <h2 class="font-bold text-base text-tarla-ivory">ثبت بازدید و صدور نسخه گیاه‌پزشکی</h2>
+                </div>
+                <form id="rx-form" class="space-y-3.5">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs text-tarla-ivory/80 mb-1">انتخاب باغدار *</label>
+                      <select id="rx-garden-id" required class="w-full bg-tarla-dark/70 border border-tarla-gold/25 rounded-xl px-3 py-2.5 text-sm text-tarla-ivory"></select>
+                    </div>
+                    <div>
+                      <label class="block text-xs text-tarla-ivory/80 mb-1">تاریخ بازدید (شمسی) *</label>
+                      <input id="rx-date" type="text" required placeholder="۱۴۰۵/۱۰/۰۸" class="w-full bg-tarla-dark/70 border border-tarla-gold/25 rounded-xl px-3 py-2.5 text-sm text-tarla-ivory" />
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                      <label class="block text-xs text-tarla-ivory/80 mb-1">تشخیص آفت / بیماری / کمبود *</label>
+                      <input id="rx-diagnosis" type="text" required placeholder="مثلاً: کرم سیب یا کمبود آهن" class="w-full bg-tarla-dark/70 border border-tarla-gold/25 rounded-xl px-3 py-2.5 text-sm text-tarla-ivory" />
+                    </div>
+                    <div>
+                      <label class="block text-xs text-tarla-ivory/80 mb-1">شدت آلودگی</label>
+                      <select id="rx-severity" class="w-full bg-tarla-dark/70 border border-tarla-gold/25 rounded-xl px-3 py-2.5 text-sm text-tarla-ivory">
+                        <option>خفیف (پیشگیرانه)</option>
+                        <option>متوسط</option>
+                        <option>شدید (فوری)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- اقلام نسخه (چند قلم نهاده) -->
+                  <div class="bg-tarla-dark/50 rounded-xl p-3.5 border border-tarla-gold/20 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-tarla-champagne">اقلام نسخه (سم، کود، قارچ‌کش)</span>
+                      <button type="button" onclick="addRxItemRow()" class="text-[11px] bg-tarla-emerald hover:bg-tarla-forest border border-tarla-gold/30 text-tarla-champagne px-2.5 py-1 rounded-lg flex items-center gap-1">
+                        <i data-lucide="plus" class="w-3 h-3"></i> افزودن ردیف
+                      </button>
+                    </div>
+                    <div id="rx-items-container" class="space-y-2"></div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs text-tarla-ivory/80 mb-1">تاریخ پایش / سم‌پاشی بعدی</label>
+                      <input id="rx-next-date" type="text" placeholder="۱۴۰۵/۱۰/۲۲" class="w-full bg-tarla-dark/70 border border-tarla-gold/25 rounded-xl px-3 py-2.5 text-sm text-tarla-ivory" />
+                    </div>
+                    <div>
+                      <label class="block text-xs text-tarla-ivory/80 mb-1">توصیه تکمیلی کارشناس</label>
+                      <input id="rx-notes" type="text" placeholder="محلول‌پاشی در هوای خنک عصر..." class="w-full bg-tarla-dark/70 border border-tarla-gold/25 rounded-xl px-3 py-2.5 text-sm text-tarla-ivory" />
+                    </div>
+                  </div>
+
+                  <button type="submit" class="btn-gold w-full py-3 rounded-xl text-sm flex items-center justify-center gap-2 shadow">
+                    <i data-lucide="save" class="w-4 h-4"></i><span>ثبت نهایی نسخه در پرونده باغدار</span>
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <!-- آرشیو نسخه‌ها -->
+            <div class="xl:col-span-6 glass rounded-2xl p-5 flex flex-col">
+              <div class="flex items-center justify-between mb-4 pb-3 border-b border-tarla-gold/20">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="scroll-text" class="w-5 h-5 text-tarla-champagne"></i>
+                  <h2 class="font-bold text-base text-tarla-ivory">آرشیو نسخه‌های صادرشده</h2>
+                </div>
+                <span id="rx-count-badge" class="text-xs bg-tarla-dark/70 text-tarla-champagne px-3 py-1 rounded-full border border-tarla-gold/25">۰ نسخه</span>
+              </div>
+              <div id="rx-list" class="space-y-3.5 max-h-[680px] overflow-y-auto pl-1"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== ۴. انبارداری هوشمند ==================== -->
+        <section id="tab-inventory" class="tab-panel hidden space-y-5">
+          <!-- خلاصه ارزش انبار -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="inventory-kpis"></div>
+
+          <div class="glass rounded-2xl p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+            <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-tarla-gold absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="inv-search" type="text" placeholder="جستجوی نام محصول یا برند..." class="w-full bg-tarla-dark/70 border border-tarla-gold/25 rounded-xl pr-10 pl-4 py-2.5 text-sm text-tarla-ivory placeholder:text-tarla-ivory/40 focus:outline-none focus:border-tarla-champagne" />
+              </div>
+              <select id="inv-cat-filter" class="bg-tarla-dark/70 border border-tarla-gold/25 rounded-xl px-4 py-2.5 text-sm text-tarla-ivory">
+                <option value="all">همه دسته‌بندی‌ها</option>
+                <option value="سم">سم</option>
+                <option value="کود">کود</option>
+                <option value="ریزمغذی">ریزمغذی</option>
+                <option value="قارچ‌کش">قارچ‌کش</option>
+                <option value="حشره‌کش">حشره‌کش</option>
+              </select>
+              <select id="inv-stock-filter" class="bg-tarla-dark/70 border border-tarla-gold/25 rounded-xl px-4 py-2.5 text-sm text-tarla-ivory">
+                <option value="all">همه وضعیت‌های موجودی</option>
+                <option value="in">موجود</option>
+                <option value="low">رو به اتمام</option>
+                <option value="out">ناموجود</option>
+              </select>
+            </div>
+            <button onclick="openProductModal()" class="btn-gold px-5 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 shrink-0">
+              <i data-lucide="package-plus" class="w-4 h-4"></i><span>ثبت کالای جدید</span>
+            </button>
+          </div>
+
+          <!-- جدول انبار -->
+          <div class="glass rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-right">
+                <thead class="bg-tarla-dark/80 text-tarla-champagne text-xs border-b border-tarla-gold/20">
+                  <tr>
+                    <th class="p-3.5">نام محصول / برند</th>
+                    <th class="p-3.5">دسته‌بندی</th>
+                    <th class="p-3.5">موجودی فعلی</th>
+                    <th class="p-3.5">قیمت خرید (تومان)</th>
+                    <th class="p-3.5">قیمت فروش (تومان)</th>
+                    <th class="p-3.5">وضعیت</th>
+                    <th class="p-3.5 text-center">عملیات</th>
+                  </tr>
+                </thead>
+                <tbody id="inventory-tbody" class="divide-y divide-tarla-gold/10"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== ۵. صدور فاکتور و حسابداری فروش ==================== -->
+        <section id="tab-invoices" class="tab-panel hidden space-y-6">
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <!-- فرم صدور فاکتور -->
+            <div class="xl:col-span-5 glass rounded-2xl p-5">
+              <div class="flex items-center gap-2 mb-4 pb-3 border-b border-tarla-gold/20">
+                <i data-lucide="receipt" class="w-5 h-5 text-tarla-champagne"></i>
+                <h2 class="font-bold text-base text-tarla-ivory">صدور فاکتور فروش جدید (کسر خودکار از انبار)</h2>
+              </div>
+              <form id="invoice-form" class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs text-tarla-ivory/80 mb-1">خریدار (باغدار یا گذری)</label>
+                    <select id="inv-customer-select" class="w-full bg-tarla-dark/70 border border-tarla-gold/25 rounded-xl px-3 py-2.5 text-sm text-tarla-ivory"></select>
+                  </div>
+                  <div>
+                    <label class="block text-xs text-tarla-ivory/80 mb-1">تاریخ فاکتور</label>
+                    <input id="inv-date" type="text" required placeholder="۱۴۰۵/۱۰/۰۸" class="w-full bg-tarla-dark/70 border border-tarla-gold/25 rounded-xl px-3 py-2.5 text-sm text-tarla-ivory" />
+                  </div>
+                </div>
+                <div id="walkin-name-box" class="hidden">
+                  <label class="block text-xs text-tarla-ivory/80 mb-1">نام مشتری گذری</label>
+                  <input id="inv-walkin-name" type="text" placeholder="نام و نام خانوادگی مشتری" class="w-full bg-tarla-dark/70 border border-tarla-gold/25 rounded-xl px-3 py-2 text-sm text-tarla-ivory" />
+                </div>
+
+                <!-- اقلام فاکتور -->
+                <div class="bg-tarla-dark/55 rounded-xl p-3.5 border border-tarla-gold/20 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-tarla-champagne">اقلام انتخابی از انبار</span>
+                    <button type="button" onclick="addInvoiceItemRow()" class="text-[11px] bg-tarla-emerald hover:bg-tarla-forest border border-tarla-gold/30 text-tarla-champagne px-2.5 py-1 rounded-lg flex items-center gap-1">
+                      <i data-lucide="plus" class="w-3 h-3"></i> افزودن کالا
+                    </button>
+                  </div>
+                  <div id="invoice-items-container" class="space-y-2"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs text-tarla-ivory/80 mb-1">تخفیف (تومان)</label>
+                    <input id="inv-discount" type="number" value="0" min="0" oninput="calcInvoiceTotals()" class="w-full bg-tarla-dark/70 border border-tarla-gold/25 rounded-xl px-3 py-2 text-sm text-tarla-ivory" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-tarla-ivory/80 mb-1">وضعیت پرداخت</label>
+                    <select id="inv-payment-type" onchange="togglePartialPaid()" class="w-full bg-tarla-dark/70 border border-tarla-gold/25 rounded-xl px-3 py-2 text-sm text-tarla-ivory">
+                      <option value="نقدی">نقدی (تسویه)</option>
+                      <option value="کارت‌به‌کارت">کارت‌به‌کارت (تسویه)</option>
+                      <option value="دفتری">نسیه / دفتری</option>
+                      <option value="جزئی">پرداخت جزئی</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="partial-paid-box" class="hidden">
+                  <label class="block text-xs text-tarla-ivory/80 mb-1">مبلغ پرداخت‌شده فعلی (تومان)</label>
+                  <input id="inv-paid-amount" type="number" value="0" min="0" oninput="calcInvoiceTotals()" class="w-full bg-tarla-dark/70 border border-tarla-gold/25 rounded-xl px-3 py-2 text-sm text-tarla-ivory" />
+                </div>
+
+                <!-- جمع کل فاکتور -->
+                <div class="bg-tarla-emerald/70 border border-tarla-gold/30 rounded-xl p-3.5 text-sm space-y-1">
+                  <div class="flex justify-between text-tarla-ivory/80"><span>جمع اقلام:</span><span id="inv-subtotal">۰ تومان</span></div>
+                  <div class="flex justify-between font-extrabold text-base text-tarla-champagne"><span>مبلغ قابل پرداخت:</span><span id="inv-total">۰ تومان</span></div>
+                  <div class="flex justify-between text-xs text-rose-300" id="inv-debt-row"><span>مانده حساب (بدهی):</span><span id="inv-debt">۰ تومان</span></div>
+                </div>
+
+                <button type="submit" class="btn-gold w-full py-3 rounded-xl text-sm flex items-center justify-center gap-2 shadow">
+                  <i data-lucide="check-circle" class="w-4 h-4"></i><span>ثبت فاکتور و کسر خودکار از انبار</span>
+                </button>
+              </form>
+            </div>
+
+            <!-- لیست فاکتورها -->
+            <div class="xl:col-span-7 glass rounded-2xl p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-tarla-gold/20">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="file-spreadsheet" class="w-5 h-5 text-tarla-champagne"></i>
+                  <h2 class="font-bold text-base text-tarla-ivory">لیست فاکتورهای فروش</h2>
+                </div>
+                <select id="invoice-filter" onchange="renderInvoices()" class="bg-tarla-dark/70 border border-tarla-gold/25 rounded-xl px-3 py-1.5 text-xs text-tarla-ivory">
+                  <option value="all">همه فاکتورها</option>
+                  <option value="settled">تسویه‌شده</option>
+                  <option value="debt">دفتری / دارای مانده</option>
+                </select>
+              </div>
+              <div id="invoices-list" class="space-y-3 max-h-[650px] overflow-y-auto pl-1"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== ۶. تقویم فصلی ارومیه ==================== -->
+        <section id="tab-calendar" class="tab-panel hidden space-y-5">
+          <div class="glass rounded-2xl p-5">
+            <h2 class="font-bold text-base sm:text-lg text-tarla-ivory flex items-center gap-2">
+              <i data-lucide="sun-snow" class="w-5 h-5 text-tarla-champagne"></i>
+              تقویم فصلی سم‌پاشی، تغذیه و پایش باغات اقلیم ارومیه
+            </h2>
+            <p class="text-xs sm:text-sm text-tarla-ivory/75 mt-1">برنامه‌ریزی علمی ویژه باغات سیب، انگور و هسته‌دارهای آذربایجان غربی</p>
+          </div>
+          <div id="calendar-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ==================== ۷. دستیار هوشمند گیاه‌پزشکی ==================== -->
+        <section id="tab-assistant" class="tab-panel hidden">
+          <div class="max-w-3xl mx-auto glass rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center gap-3 mb-5 pb-4 border-b border-tarla-gold/20">
+              <div class="w-11 h-11 rounded-xl btn-gold flex items-center justify-center shrink-0">
+                <i data-lucide="sparkles" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h2 class="font-bold text-base sm:text-lg text-tarla-ivory">دستیار هوشمند گیاه‌پزشکی تارلا</h2>
+                <p class="text-xs text-tarla-ivory/75 mt-0.5">پاسخ علمی و اولیه درباره آفات، بیماری‌ها و تغذیه باغات ارومیه (متصل به Gemini)</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-4">
+              <button type="button" onclick="setAiPrompt('برگ‌های درخت سیب زرد شده ولی رگبرگ‌ها سبز مانده است. علت و درمان در خاک‌های آهکی ارومیه چیست؟')" class="text-xs bg-tarla-dark/60 hover:bg-tarla-dark border border-tarla-gold/25 text-tarla-ivory/90 px-3 py-1.5 rounded-full">زردی برگ سیب</button>
+              <button type="button" onclick="setAiPrompt('روی خوشه‌های انگور پوشش پودری سفید رنگ دیده می‌شود. برنامه کنترل علمی چیست؟')" class="text-xs bg-tarla-dark/60 hover:bg-tarla-dark border border-tarla-gold/25 text-tarla-ivory/90 px-3 py-1.5 rounded-full">سفیدک پودری مو</button>
+              <button type="button" onclick="setAiPrompt('بهترین زمان و روش مبارزه با کرم سیب در ارومیه چه زمانی است؟')" class="text-xs bg-tarla-dark/60 hover:bg-tarla-dark border border-tarla-gold/25 text-tarla-ivory/90 px-3 py-1.5 rounded-full">کنترل کرم سیب</button>
+            </div>
+
+            <form id="assistant-form" class="space-y-3">
+              <textarea id="assistant-input" rows="3" placeholder="نوع درخت، منطقه و علائم مشاهده‌شده را بنویسید..." class="w-full bg-tarla-dark/70 border border-tarla-gold/30 rounded-xl p-4 text-sm text-tarla-ivory placeholder:text-tarla-ivory/40 focus:outline-none focus:border-tarla-champagne resize-none"></textarea>
+              <div class="flex justify-end">
+                <button id="assistant-btn" type="submit" class="btn-gold px-6 py-2.5 rounded-xl text-sm flex items-center gap-2">
+                  <i data-lucide="send" class="w-4 h-4"></i><span>تحلیل و دریافت راهنمای علمی</span>
+                </button>
+              </div>
+            </form>
+
+            <div id="assistant-output-box" class="mt-5 hidden bg-tarla-dark/75 border border-tarla-gold/30 rounded-xl p-4 sm:p-5">
+              <div class="flex items-center gap-2 text-tarla-champagne text-sm font-bold mb-2">
+                <i data-lucide="bot" class="w-4 h-4"></i><span>راهنمای اولیه دستیار گیاه‌پزشکی</span>
+              </div>
+              <div id="assistant-output-text" class="text-sm text-tarla-ivory/90 leading-7 whitespace-pre-line"></div>
+              <p class="mt-4 pt-3 border-t border-tarla-gold/15 text-[11px] text-amber-200/80">
+                تذکر مهم: این پاسخ صرفاً راهنمای اولیه است؛ نسخه نهایی و دوز دقیق باید حتماً توسط <strong>خانم مهندس پرویشی</strong> تایید شود.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== ۸. تنظیمات، پشتیبان‌گیری و خروجی اکسل ==================== -->
+        <section id="tab-settings" class="tab-panel hidden space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- ویرایش مشخصات سربرگ -->
+            <div class="glass rounded-2xl p-5">
+              <h2 class="font-bold text-base text-tarla-ivory mb-4 pb-3 border-b border-tarla-gold/20 flex items-center gap-2">
+                <i data-lucide="building-2" class="w-5 h-5 text-tarla-champagne"></i>
+                اطلاعات سربرگ داروخانه (نسخه و فاکتور چاپی)
+              </h2>
+              <form id="settings-form" class="space-y-3.5">
+                <div>
+                  <label class="block text-xs text-tarla-ivory/80 mb-1">نام داروخانه</label>
+                  <input id="set-name" type="text" class="w-full bg-tarla-dark/70 border border-tarla-gold/25 rounded-xl px-3.5 py-2.5 text-sm text-tarla-ivory" />
+                </div>
+                <div>
+                  <label class="block text-xs text-tarla-ivory/80 mb-1">مدیریت / مسئول فنی</label>
+                  <input id="set-manager" type="text" class="w-full bg-tarla-dark/70 border border-tarla-gold/25 rounded-xl px-3.5 py-2.5 text-sm text-tarla-ivory" />
+                </div>
+                <div>
+                  <label class="block text-xs text-tarla-ivory/80 mb-1">شماره تماس</label>
+                  <input id="set-phone" type="text" dir="ltr" class="w-full bg-tarla-dark/70 border border-tarla-gold/25 rounded-xl px-3.5 py-2.5 text-sm text-tarla-ivory text-right" />
+                </div>
+                <div>
+                  <label class="block text-xs text-tarla-ivory/80 mb-1">آدرس کامل</label>
+                  <textarea id="set-address" rows="2" class="w-full bg-tarla-dark/70 border border-tarla-gold/25 rounded-xl px-3.5 py-2.5 text-sm text-tarla-ivory resize-none"></textarea>
+                </div>
+                <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm">ذخیره تغییرات سربرگ</button>
+              </form>
+            </div>
+
+            <!-- پشتیبان‌گیری و خروجی اکسل -->
+            <div class="glass rounded-2xl p-5 flex flex-col justify-between space-y-5">
+              <div>
+                <h2 class="font-bold text-base text-tarla-ivory mb-4 pb-3 border-b border-tarla-gold/20 flex items-center gap-2">
+                  <i data-lucide="database-backup" class="w-5 h-5 text-tarla-champagne"></i>
+                  پشتیبان‌گیری، بازیابی و خروجی اکسل (CSV)
+                </h2>
+                <div class="space-y-3">
+                  <button onclick="downloadBackupJSON()" class="w-full glass-dark hover:bg-tarla-emerald/70 border border-tarla-gold/30 rounded-xl p-3.5 flex items-center justify-between transition">
+                    <div class="flex items-center gap-3">
+                      <i data-lucide="download" class="w-5 h-5 text-tarla-champagne"></i>
+                      <div class="text-right">
+                        <div class="text-sm font-bold text-tarla-ivory">دانلود فایل پشتیبان کامل (JSON)</div>
+                        <div class="text-[11px] text-tarla-ivory/65">شامل تمام باغات، انبار، نسخه‌ها و فاکتورها</div>
+                      </div>
+                    </div>
+                  </button>
+
+                  <label class="w-full glass-dark hover:bg-tarla-emerald/70 border border-tarla-gold/30 rounded-xl p-3.5 flex items-center justify-between transition cursor-pointer">
+                    <div class="flex items-center gap-3">
+                      <i data-lucide="upload" class="w-5 h-5 text-emerald-300"></i>
+                      <div class="text-right">
+                        <div class="text-sm font-bold text-tarla-ivory">بازیابی از فایل پشتیبان (Restore JSON)</div>
+                        <div class="text-[11px] text-tarla-ivory/65">بازگردانی اطلاعات روی گوشی یا کامپیوتر دیگر</div>
+                      </div>
+                    </div>
+                    <input type="file" accept=".json" onchange="restoreBackupJSON(event)" class="hidden" />
+                  </label>
+                </div>
+
+                <div class="mt-5 pt-4 border-t border-tarla-gold/15">
+                  <h3 class="text-xs font-bold text-tarla-champagne mb-2.5">خروجی اکسل (CSV با پشتیبانی حروف فارسی)</h3>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <button onclick="exportCSV('gardens')" class="bg-tarla-emerald hover:bg-tarla-forest border border-tarla-gold/25 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+                      <i data-lucide="sheet" class="w-3.5 h-3.5"></i> اکسل باغداران
+                    </button>
+                    <button onclick="exportCSV('inventory')" class="bg-tarla-emerald hover:bg-tarla-forest border border-tarla-gold/25 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+                      <i data-lucide="sheet" class="w-3.5 h-3.5"></i> اکسل انبار
+                    </button>
+                    <button onclick="exportCSV('invoices')" class="bg-tarla-emerald hover:bg-tarla-forest border border-tarla-gold/25 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+                      <i data-lucide="sheet" class="w-3.5 h-3.5"></i> اکسل فاکتورها
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="text-[11px] text-tarla-ivory/60 bg-tarla-dark/50 rounded-xl p-3 border border-tarla-gold/15">
+                وضعیت همگام‌سازی: تمامی تغییرات به محض ثبت در فضای ابری و حافظه محلی ذخیره می‌شوند.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== ۹. راهنمای استفاده جامع و تعاملی ==================== -->
+        <section id="tab-guide" class="tab-panel hidden space-y-6">
+          <!-- بنر خوش‌آمدگویی و اطلاعات رسمی -->
+          <div class="glass rounded-2xl p-5 sm:p-6 border border-tarla-champagne/35 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="inline-flex items-center gap-2 text-xs bg-tarla-dark/70 border border-tarla-gold/30 text-tarla-champagne px-3 py-1 rounded-full">
+                <i data-lucide="book-open-check" class="w-3.5 h-3.5"></i>
+                <span>مرکز آموزش و بهره‌برداری داروخانه گیاه‌پزشکی تارلا</span>
+              </div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-tarla-ivory">راهنمای جامع استفاده برای تیم داروخانه و باغداران</h2>
+              <p class="text-xs sm:text-sm text-tarla-ivory/75 leading-relaxed">
+                مدیریت: <strong class="text-tarla-champagne">خانم مهندس پرویشی</strong> • تماس: <strong dir="ltr" class="text-tarla-ivory">۰۹۱۴۹۶۸۰۰۱۷</strong> • آدرس: ارومیه، خیابان شیخ شلتوت، آخر کنارگذر، به طرف خانه‌های سازمانی، جنب نمایندگی کرمان موتور
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button onclick="switchTab('prescriptions')" class="btn-gold px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5">
+                <i data-lucide="clipboard-plus" class="w-4 h-4"></i> شروع صدور نسخه
+              </button>
+              <button onclick="downloadBackupJSON()" class="glass-dark hover:bg-tarla-emerald/80 border border-tarla-gold/30 px-4 py-2.5 rounded-xl text-xs text-tarla-champagne flex items-center gap-1.5">
+                <i data-lucide="download" class="w-4 h-4"></i> پشتیبان سریع
+              </button>
+            </div>
+          </div>
+
+          <!-- ۱. چک‌لیست شروع سریع تیم داروخانه -->
+          <div class="glass rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-tarla-gold/20">
+              <div class="flex items-center gap-2">
+                <i data-lucide="list-checks" class="w-5 h-5 text-tarla-champagne"></i>
+                <h3 class="font-bold text-base text-tarla-ivory">۱. چک‌لیست راه‌اندازی و شروع سریع تیم داروخانه</h3>
+              </div>
+              <span id="guide-checklist-progress" class="text-xs bg-tarla-dark/80 border border-tarla-gold/30 text-tarla-champagne px-3 py-1 rounded-full">۰ از ۶ تکمیل‌شده</span>
+            </div>
+            <div id="guide-checklist" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm"></div>
+          </div>
+
+          <!-- ۲. راهنمای گام‌به‌گام هر ماژول -->
+          <div class="glass rounded-2xl p-5 space-y-4">
+            <div class="flex items-center gap-2 pb-3 border-b border-tarla-gold/20">
+              <i data-lucide="layers" class="w-5 h-5 text-tarla-champagne"></i>
+              <h3 class="font-bold text-base text-tarla-ivory">۲. راهنمای گام‌به‌گام ماژول‌های سامانه</h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 text-xs">
+              <div class="glass-dark rounded-xl p-4 border border-tarla-gold/20 space-y-1.5">
+                <div class="font-bold text-tarla-champagne flex items-center gap-1.5"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> داشبورد و پیگیری امروز</div>
+                <p class="text-tarla-ivory/80 leading-6">بررسی سریع تعداد باغات، فروش کل، مانده دفتری، هشدار کمبود انبار و تماس/پیام واتساپ با باغدارانی که موعد بازدیدشان رسیده است.</p>
+              </div>
+              <div class="glass-dark rounded-xl p-4 border border-tarla-gold/20 space-y-1.5">
+                <div class="font-bold text-tarla-champagne flex items-center gap-1.5"><i data-lucide="trees" class="w-4 h-4"></i> باغات و باغداران (CRM)</div>
+                <p class="text-tarla-ivory/80 leading-6">ثبت مشخصات باغدار، منطقه ارومیه، نوع محصول (سیب، انگور، هسته‌دار)، مساحت و تاریخ پیگیری بعدی همراه با جستجو و فیلتر سریع.</p>
+              </div>
+              <div class="glass-dark rounded-xl p-4 border border-tarla-gold/20 space-y-1.5">
+                <div class="font-bold text-tarla-champagne flex items-center gap-1.5"><i data-lucide="calculator" class="w-4 h-4"></i> محاسبه‌گر سم و کود</div>
+                <p class="text-tarla-ivory/80 leading-6">پیش از ثبت نسخه، حجم تانکر (۱۰۰۰/۲۰۰۰ لیتر) یا مساحت باغ (هکتار) و دوز مصرفی را وارد کنید تا مقدار دقیق نهاده محاسبه شود.</p>
+              </div>
+              <div class="glass-dark rounded-xl p-4 border border-tarla-gold/20 space-y-1.5">
+                <div class="font-bold text-tarla-champagne flex items-center gap-1.5"><i data-lucide="clipboard-plus" class="w-4 h-4"></i> پایش و صدور نسخه</div>
+                <p class="text-tarla-ivory/80 leading-6">تشخیص آفت/بیماری را ثبت کنید، اقلام نسخه و دوره کارنس را بنویسید و با یک کلیک نسخه چاپی/PDF یا خلاصه واتساپ تحویل دهید.</p>
+              </div>
+              <div class="glass-dark rounded-xl p-4 border border-tarla-gold/20 space-y-1.5">
+                <div class="font-bold text-tarla-champagne flex items-center gap-1.5"><i data-lucide="boxes" class="w-4 h-4"></i> انبارداری هوشمند</div>
+                <p class="text-tarla-ivory/80 leading-6">مدیریت موجودی، قیمت خرید و فروش، دکمه «+ بار» برای ورود سریع محموله و فیلتر کالاهای رو به اتمام یا ناموجود.</p>
+              </div>
+              <div class="glass-dark rounded-xl p-4 border border-tarla-gold/20 space-y-1.5">
+                <div class="font-bold text-tarla-champagne flex items-center gap-1.5"><i data-lucide="receipt" class="w-4 h-4"></i> صدور فاکتور و پشتیبان</div>
+                <p class="text-tarla-ivory/80 leading-6">با ثبت فاکتور (نقدی، دفتری یا جزئی) موجودی انبار خودکار کسر می‌شود؛ برای امنیت بیشتر نیز خروجی JSON و اکسل (CSV) بگیرید.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- ۳. اشتراک‌گذاری با باغدار و نحوه استفاده باغدار -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between pb-2.5 border-b border-tarla-gold/20">
+                <h3 class="font-bold text-sm sm:text-base text-tarla-ivory flex items-center gap-2">
+                  <i data-lucide="share-2" class="w-5 h-5 text-tarla-champagne"></i>
+                  ۳. روش‌های ارسال نسخه و گزارش به باغدار
+                </h3>
+                <button onclick="copyFarmerGuide()" class="text-xs bg-tarla-emerald hover:bg-tarla-forest border border-tarla-gold/30 text-tarla-champagne px-3 py-1.5 rounded-lg flex items-center gap-1">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> کپی متن واتساپ
+                </button>
+              </div>
+              <ul class="space-y-2.5 text-xs sm:text-sm text-tarla-ivory/85 leading-6">
+                <li><strong class="text-tarla-champagne">خروجی PDF / چاپ رسمی:</strong> برگه نسخه را با مهر و امضای خانم مهندس پرویشی چاپ یا ذخیره PDF کنید و هنگام تحویل نهاده بدهید.</li>
+                <li><strong class="text-tarla-champagne">خلاصه واتساپ:</strong> از دکمه «ارسال به واتساپ» در بخش نسخه یا فاکتور استفاده کنید تا متن منظم دوز و کارنس فوراً ارسال شود.</li>
+                <li><strong class="text-tarla-champagne">لینک یا QR کد:</strong> اگر فایل را روی هاست یا فضای اشتراکی منتشر کنید، می‌توانید لینک یا QR آن را روی فاکتور چاپ کنید.</li>
+              </ul>
+            </div>
+
+            <div class="glass rounded-2xl p-5 space-y-3">
+              <h3 class="font-bold text-sm sm:text-base text-tarla-ivory flex items-center gap-2 pb-2.5 border-b border-tarla-gold/20">
+                <i data-lucide="sprout" class="w-5 h-5 text-emerald-300"></i>
+                باغدار چطور باید از نسخه و راهنما استفاده کند؟
+              </h3>
+              <ul class="space-y-2.5 text-xs sm:text-sm text-tarla-ivory/85 leading-6">
+                <li><strong class="text-tarla-champagne">خواندن دوز و دوره کارنس (PHI):</strong> مقدار مصرف در تانکر، زمان سم‌پاشی و فاصله مجاز تا برداشت را دقیق رعایت کند.</li>
+                <li><strong class="text-tarla-champagne">ارسال عکس واضح برگ و میوه:</strong> در صورت مشاهده لکه، زردی یا آفت جدید، عکس شفاف از پشت و روی برگ همراه با نام منطقه بفرستد.</li>
+                <li><strong class="text-tarla-champagne">هماهنگی قبل از خرید مجدد:</strong> برای تغییر سم یا تکرار نوبت، با شماره <span dir="ltr">۰۹۱۴۹۶۸۰۰۱۷</span> هماهنگ شود.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- ۴. همگام‌سازی ابری، چنددستگاهی و امنیت داده‌ها -->
+          <div class="glass rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-sm sm:text-base text-tarla-ivory flex items-center gap-2 pb-2.5 border-b border-tarla-gold/20">
+              <i data-lucide="cloud-check" class="w-5 h-5 text-tarla-champagne"></i>
+              ۴. همگام‌سازی ابری، استفاده در موبایل و دسکتاپ و امنیت اطلاعات
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs leading-6">
+              <div class="glass-dark rounded-xl p-4 border border-tarla-gold/20">
+                <div class="font-bold text-tarla-champagne mb-1">همگام‌سازی چنددستگاهی</div>
+                <p class="text-tarla-ivory/80">وقتی اتصال ابری فعال باشد، تغییرات باغات، انبار و فاکتورها هم‌زمان در دسترس است؛ در حالت آفلاین فقط در همان مرورگر می‌ماند.</p>
+              </div>
+              <div class="glass-dark rounded-xl p-4 border border-tarla-gold/20">
+                <div class="font-bold text-tarla-champagne mb-1">نصب روی موبایل (PWA-like)</div>
+                <p class="text-tarla-ivory/80">در مرورگر گوشی (Chrome / Safari) گزینه <strong>Add to Home Screen</strong> را بزنید تا آیکون تارلا مثل اپلیکیشن باز شود.</p>
+              </div>
+              <div class="glass-dark rounded-xl p-4 border border-tarla-gold/20">
+                <div class="font-bold text-tarla-champagne mb-1">پشتیبان‌گیری منظم</div>
+                <p class="text-tarla-ivory/80">هفتگی یک فایل <strong>JSON</strong> و ماهانه خروجی <strong>CSV</strong> دانلود کنید تا در برابر پاک شدن کش مرورگر کاملاً ایمن باشید.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- ۵. پرسش‌های متداول و عیب‌یابی قابل‌جستجو -->
+          <div class="glass rounded-2xl p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-tarla-gold/20">
+              <div class="flex items-center gap-2">
+                <i data-lucide="help-circle" class="w-5 h-5 text-tarla-champagne"></i>
+                <h3 class="font-bold text-base text-tarla-ivory">۵. پرسش‌های متداول و عیب‌یابی</h3>
+              </div>
+              <div class="relative w-full sm:w-72">
+                <i data-lucide="search" class="w-4 h-4 text-tarla-gold absolute right-3 top-1/2 -translate-y-1/2"></i>
+                <input id="faq-search" oninput="renderFaq()" type="text" placeholder="جستجو در سوالات راهنما..." class="w-full bg-tarla-dark/80 border border-tarla-gold/25 rounded-xl pr-9 pl-3 py-2 text-xs text-tarla-ivory placeholder:text-tarla-ivory/40 focus:outline-none focus:border-tarla-champagne" />
+              </div>
+            </div>
+            <div id="faq-accordion" class="space-y-2.5"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== نوار پایین موبایل (Mobile Bottom Nav) ==================== -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 glass-dark border-t border-tarla-gold/25 px-1 py-1.5 no-print">
+    <div class="flex items-center justify-around overflow-x-auto gap-0.5">
+      <button data-tab="dashboard" class="m-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] shrink-0">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>داشبورد</span>
+      </button>
+      <button data-tab="gardens" class="m-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] shrink-0">
+        <i data-lucide="trees" class="w-4 h-4"></i><span>باغات</span>
+      </button>
+      <button data-tab="prescriptions" class="m-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] shrink-0">
+        <i data-lucide="clipboard-plus" class="w-4 h-4"></i><span>نسخه</span>
+      </button>
+      <button data-tab="inventory" class="m-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] shrink-0">
+        <i data-lucide="boxes" class="w-4 h-4"></i><span>انبار</span>
+      </button>
+      <button data-tab="invoices" class="m-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] shrink-0">
+        <i data-lucide="receipt" class="w-4 h-4"></i><span>فاکتور</span>
+      </button>
+      <button data-tab="settings" class="m-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] shrink-0">
+        <i data-lucide="settings" class="w-4 h-4"></i><span>تنظیمات</span>
+      </button>
+      <button data-tab="guide" class="m-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] shrink-0">
+        <i data-lucide="book-open-check" class="w-4 h-4"></i><span>راهنما</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== مودال افزودن/ویرایش باغدار ==================== -->
+  <div id="garden-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="glass bg-tarla-emerald/95 rounded-2xl w-full max-w-lg p-5 max-h-[90vh] overflow-y-auto border border-tarla-gold/40">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-tarla-gold/20">
+        <h3 id="garden-modal-title" class="font-bold text-base text-tarla-champagne">ثبت باغدار جدید</h3>
+        <button onclick="closeModal('garden-modal')" class="text-tarla-ivory/70 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="garden-form" class="space-y-3">
+        <input type="hidden" id="g-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs text-tarla-ivory/80 mb-1">نام باغدار *</label><input id="g-owner" required class="w-full bg-tarla-dark/80 border border-tarla-gold/25 rounded-xl px-3 py-2 text-sm text-tarla-ivory" /></div>
+          <div><label class="block text-xs text-tarla-ivory/80 mb-1">شماره تماس *</label><input id="g-phone" required dir="ltr" placeholder="0914..." class="w-full bg-tarla-dark/80 border border-tarla-gold/25 rounded-xl px-3 py-2 text-sm text-tarla-ivory text-right" /></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs text-tarla-ivory/80 mb-1">منطقه در ارومیه *</label><input id="g-region" required placeholder="نازلو، باراندوز..." class="w-full bg-tarla-dark/80 border border-tarla-gold/25 rounded-xl px-3 py-2 text-sm text-tarla-ivory" /></div>
+          <div>
+            <label class="block text-xs text-tarla-ivory/80 mb-1">نوع محصول</label>
+            <select id="g-crop" class="w-full bg-tarla-dark/80 border border-tarla-gold/25 rounded-xl px-3 py-2 text-sm text-tarla-ivory">
+              <option>سیب</option><option>انگور</option><option>هلو و شلیل</option><option>گردو</option><option>بادام</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs text-tarla-ivory/80 mb-1">مساحت (هکتار)</label><input id="g-area" placeholder="۲.۵" class="w-full bg-tarla-dark/80 border border-tarla-gold/25 rounded-xl px-3 py-2 text-sm text-tarla-ivory" /></div>
+          <div><label class="block text-xs text-tarla-ivory/80 mb-1">تاریخ پیگیری بعدی</label><input id="g-next-visit" placeholder="۱۴۰۵/۱۰/۲۰" class="w-full bg-tarla-dark/80 border border-tarla-gold/25 rounded-xl px-3 py-2 text-sm text-tarla-ivory" /></div>
+        </div>
+        <div><label class="block text-xs text-tarla-ivory/80 mb-1">یادداشت‌های فنی</label><textarea id="g-notes" rows="2" class="w-full bg-tarla-dark/80 border border-tarla-gold/25 rounded-xl px-3 py-2 text-sm text-tarla-ivory resize-none"></textarea></div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="btn-gold flex-1 py-2.5 rounded-xl text-sm">ذخیره پرونده</button>
+          <button type="button" onclick="closeModal('garden-modal')" class="px-5 py-2.5 rounded-xl text-sm border border-tarla-gold/30">انصراف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== مودال افزودن/ویرایش کالا در انبار ==================== -->
+  <div id="product-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="glass bg-tarla-emerald/95 rounded-2xl w-full max-w-lg p-5 max-h-[90vh] overflow-y-auto border border-tarla-gold/40">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-tarla-gold/20">
+        <h3 id="product-modal-title" class="font-bold text-base text-tarla-champagne">ثبت کالای جدید در انبار</h3>
+        <button onclick="closeModal('product-modal')" class="text-tarla-ivory/70 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="product-form" class="space-y-3">
+        <input type="hidden" id="p-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs text-tarla-ivory/80 mb-1">نام محصول *</label><input id="p-name" required class="w-full bg-tarla-dark/80 border border-tarla-gold/25 rounded-xl px-3 py-2 text-sm text-tarla-ivory" /></div>
+          <div><label class="block text-xs text-tarla-ivory/80 mb-1">برند / شرکت</label><input id="p-brand" class="w-full bg-tarla-dark/80 border border-tarla-gold/25 rounded-xl px-3 py-2 text-sm text-tarla-ivory" /></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-tarla-ivory/80 mb-1">دسته‌بندی</label>
+            <select id="p-category" class="w-full bg-tarla-dark/80 border border-tarla-gold/25 rounded-xl px-3 py-2 text-sm text-tarla-ivory">
+              <option>سم</option><option>کود</option><option>ریزمغذی</option><option>قارچ‌کش</option><option>حشره‌کش</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-tarla-ivory/80 mb-1">واحد</label>
+            <select id="p-unit" class="w-full bg-tarla-dark/80 border border-tarla-gold/25 rounded-xl px-3 py-2 text-sm text-tarla-ivory">
+              <option>لیتر</option><option>کیلو</option><option>بسته</option><option>عدد</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs text-tarla-ivory/80 mb-1">موجودی فعلی *</label><input id="p-stock" type="number" required min="0" step="0.5" class="w-full bg-tarla-dark/80 border border-tarla-gold/25 rounded-xl px-3 py-2 text-sm text-tarla-ivory" /></div>
+          <div><label class="block text-xs text-tarla-ivory/80 mb-1">حداقل موجودی هشدار</label><input id="p-min-stock" type="number" value="5" min="0" class="w-full bg-tarla-dark/80 border border-tarla-gold/25 rounded-xl px-3 py-2 text-sm text-tarla-ivory" /></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs text-tarla-ivory/80 mb-1">قیمت خرید (تومان)</label><input id="p-buy-price" type="number" value="0" min="0" class="w-full bg-tarla-dark/80 border border-tarla-gold/25 rounded-xl px-3 py-2 text-sm text-tarla-ivory" /></div>
+          <div><label class="block text-xs text-tarla-ivory/80 mb-1">قیمت فروش (تومان) *</label><input id="p-sell-price" type="number" required min="0" class="w-full bg-tarla-dark/80 border border-tarla-gold/25 rounded-xl px-3 py-2 text-sm text-tarla-ivory" /></div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="btn-gold flex-1 py-2.5 rounded-xl text-sm">ذخیره کالا</button>
+          <button type="button" onclick="closeModal('product-modal')" class="px-5 py-2.5 rounded-xl text-sm border border-tarla-gold/30">انصراف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== مودال پیش‌نمایش و چاپ نسخه / فاکتور ==================== -->
+  <div id="print-overlay" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-2xl my-auto">
+      <div class="flex justify-end gap-2 mb-3 no-print">
+        <button onclick="window.print()" class="btn-gold px-4 py-2 rounded-xl text-sm flex items-center gap-1.5 shadow"><i data-lucide="printer" class="w-4 h-4"></i> چاپ / PDF</button>
+        <button onclick="closeModal('print-overlay')" class="bg-white/15 hover:bg-white/25 text-white px-4 py-2 rounded-xl text-sm flex items-center gap-1.5"><i data-lucide="x" class="w-4 h-4"></i> بستن</button>
+      </div>
+      <div id="print-sheet" class="bg-[#FBF9F2] text-[#0B3B2E] rounded-2xl p-6 sm:p-8 shadow-2xl border-2 border-[#C8A24A]"></div>
+    </div>
+  </div>
+
+  <!-- پیام کوتاه (Toast) -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-tarla-dark border border-tarla-gold text-tarla-ivory px-5 py-3 rounded-xl shadow-2xl text-sm font-medium flex items-center gap-2 no-print">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-tarla-champagne"></i>
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- ==================== اسکریپت اصلی + همگام‌سازی ابری Firebase ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'tarla-pharmacy-app';
+    let db = null;
+    let auth = null;
+    let cloudDocRef = null;
+    let isRemoteUpdating = false;
+
+    // داده‌های نمونه اولیه (Seed Data) ویژه ارومیه
+    const seedState = {
+      settings: {
+        name: 'داروخانه گیاه‌پزشکی تارلا',
+        manager: 'خانم مهندس پرویشی',
+        phone: '۰۹۱۴۹۶۸۰۰۱۷',
+        address: 'ارومیه، خیابان شیخ شلتوت، آخر کنارگذر، به طرف خانه‌های سازمانی، جنب نمایندگی کرمان موتور'
+      },
+      gardens: [
+        { id: 'g-1', owner: 'حاج کریم رضایی', phone: '09141412233', region: 'نازلو - روستای قزل‌عاشق', crop: 'سیب', area: '3.5', nextVisit: '۱۴۰۵/۱۰/۱۰', notes: 'سابقه کرم سیب و کمبود آهن در خاک آهکی' },
+        { id: 'g-2', owner: 'آقای توحید امینی', phone: '09143458899', region: 'جاده انهر - ولینده', crop: 'انگور', area: '2', nextVisit: '۱۴۰۵/۱۰/۱۲', notes: 'پایش سفیدک پودری و تغذیه چالکود' },
+        { id: 'g-3', owner: 'خانم زهرا محمدی', phone: '09149415566', region: 'باراندوز - حیدرلو', crop: 'سیب', area: '4', nextVisit: '۱۴۰۵/۱۰/۱۸', notes: 'آبیاری قطره‌ای، کیفیت میوه عالی' },
+        { id: 'g-4', owner: 'آقای صادق پورعلی', phone: '09144407711', region: 'برادوست - سرو', crop: 'هلو و شلیل', area: '1.5', nextVisit: '۱۴۰۵/۱۰/۰۸', notes: 'بررسی شته و پیچیدگی برگ' }
+      ],
+      inventory: [
+        { id: 'p-1', name: 'روغن ولک استاندارد', brand: 'آریا شیمی', category: 'سم', unit: 'لیتر', stock: 45, minStock: 10, buyPrice: 110000, sellPrice: 145000 },
+        { id: 'p-2', name: 'بردوفیکس ۱۸٪ (قارچ‌کش مسی)', brand: 'نشر شیمی', category: 'قارچ‌کش', unit: 'لیتر', stock: 6, minStock: 10, buyPrice: 280000, sellPrice: 350000 },
+        { id: 'p-3', name: 'کلات آهن EDDHA ۶٪', brand: 'یوروکم آلمان', category: 'ریزمغذی', unit: 'کیلو', stock: 18, minStock: 5, buyPrice: 680000, sellPrice: 840000 },
+        { id: 'p-4', name: 'حشره‌کش ایندوکساکارب (آوانت)', brand: 'گلسم', category: 'حشره‌کش', unit: 'لیتر', stock: 3, minStock: 8, buyPrice: 520000, sellPrice: 650000 },
+        { id: 'p-5', name: 'کود NPK 20-20-20 پودری', brand: 'ویگور', category: 'کود', unit: 'کیلو', stock: 30, minStock: 10, buyPrice: 195000, sellPrice: 250000 }
+      ],
+      prescriptions: [
+        {
+          id: 'RX-1405-01', gardenId: 'g-1', date: '۱۴۰۵/۱۰/۰۴', diagnosis: 'کنترل زمستانه تخم کنه و شپشک‌ها', severity: 'متوسط',
+          items: [{ name: 'روغن ولک استاندارد', dose: '۲ لیتر در ۱۰۰ لیتر آب', time: 'روز آفتابی بالای ۵ درجه', carens: 'ندارد (زمستانه)' }],
+          nextDate: '۱۴۰۵/۱۰/۱۰', notes: 'شست‌وشوی کامل تنه و شاخه‌ها انجام شود.'
+        }
+      ],
+      invoices: [
+        {
+          id: 'INV-1405-101', date: '۱۴۰۵/۱۰/۰۴', customerId: 'g-1', customerName: 'حاج کریم رضایی', customerPhone: '09141412233',
+          items: [
+            { productId: 'p-1', name: 'روغن ولک استاندارد', qty: 10, price: 145000, unit: 'لیتر' },
+            { productId: 'p-2', name: 'بردوفیکس ۱۸٪ (قارچ‌کش مسی)', qty: 2, price: 350000, unit: 'لیتر' }
+          ],
+          discount: 50000, total: 2100000, paymentType: 'جزئی', paidAmount: 1000000, debt: 1100000
+        },
+        {
+          id: 'INV-1405-102', date: '۱۴۰۵/۱۰/۰۶', customerId: 'g-3', customerName: 'خانم زهرا محمدی', customerPhone: '09149415566',
+          items: [
+            { productId: 'p-3', name: 'کلات آهن EDDHA ۶٪', qty: 5, price: 840000, unit: 'کیلو' }
+          ],
+          discount: 0, total: 4200000, paymentType: 'کارت‌به‌کارت', paidAmount: 4200000, debt: 0
+        }
+      ]
+    };
+
+    const seasonalData = [
+      { title: 'زمستان (دی و بهمن)', icon: 'snowflake', color: 'from-sky-400/15 to-tarla-emerald/40', tasks: ['هرس زمستانه و پانسمان زخم‌ها با چسب هرس', 'چالکود با گوگرد، فسفر، پتاسیم و کود دامی پوسیده', 'روغن‌پاشی ولک و قارچ‌کش مسی (بردوفیکس)'] },
+      { title: 'تورم جوانه‌ها (اسفند)', icon: 'sprout', color: 'from-emerald-400/15 to-tarla-emerald/40', tasks: ['محلول‌پاشی روی، بور و ازت (فروت‌ست)', 'بررسی و کنترل اولیه شته و پسیک', 'آماده‌سازی سیستم آبیاری و آزمایش خاک'] },
+      { title: 'پس از ریزش گلبرگ (اردیبهشت)', icon: 'flower-2', color: 'from-pink-400/15 to-tarla-emerald/40', tasks: ['نصب تله‌های فرومونی کرم سیب', 'کنترل پیشگیرانه لکه‌سیاه سیب و سفیدک پودری مو', 'تغذیه کلسیم برای افزایش کیفیت میوه'] },
+      { title: 'تابستانه (تیر تا شهریور)', icon: 'sun', color: 'from-amber-400/15 to-tarla-emerald/40', tasks: ['پایش نسل دوم و سوم کرم سیب و کنه تارعنکبوتی', 'مدیریت تنش آبی و جلوگیری از آفتاب‌سوختگی', 'رعایت دقیق دوره کارنس پیش از برداشت'] },
+      { title: 'پس از برداشت (مهر و آبان)', icon: 'leaf', color: 'from-orange-400/15 to-tarla-emerald/40', tasks: ['محلول‌پاشی اوره + روی + بور برای تقویت جوانه سال بعد', 'جمع‌آوری برگ‌ها و میوه‌های آلوده ریخته‌شده', 'سم‌پاشی پاییزه ترکیبات مسی پس از ریزش ۷۰٪ برگ‌ها'] }
+    ];
+
+    // وضعیت سراسری برنامه و نشانگر وضعیت همگام‌سازی
+    let state = structuredClone(seedState);
+
+    function setSyncBadge(isOk, label) {
+      const desktopEl = document.getElementById('sync-status-desktop');
+      const mobileEl = document.getElementById('sync-status-mobile');
+      const dotColor = isOk ? 'bg-emerald-400' : 'bg-amber-400';
+
+      if (desktopEl) {
+        desktopEl.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span><span class="text-tarla-ivory/85">${label}</span>`;
+      }
+      if (mobileEl) {
+        mobileEl.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span><span>${isOk ? 'ابری' : 'محلی'}</span>`;
+      }
+    }
+
+    // بارگذاری اولیه
+    // ذخیره خودکار در فضای ابری Firebase و پشتیبان محلی مرورگر
+    async function persistState() {
+      try {
+        localStorage.setItem('tarla_offline_state_v1', JSON.stringify(state));
+      } catch (err) {
+        console.warn('localStorage save skipped:', err);
+      }
+      if (cloudDocRef && !isRemoteUpdating) {
+        try {
+          setSyncBadge(true, 'در حال ذخیره ابری...');
+          await setDoc(cloudDocRef, { data: JSON.stringify(state), updatedAt: Date.now() });
+          setSyncBadge(true, 'همگام‌سازی ابری فعال');
+        } catch (err) {
+          console.error('Firebase save error:', err);
+          setSyncBadge(false, 'ذخیره محلی فعال (خطای ابری)');
+        }
+      }
+    }
+
+    // اتصال به Firebase (پشتیبانی از تنظیمات محیطی یا تنظیمات دستی برای GitHub)
+    async function initCloudSync() {
+      try {
+        const cached = localStorage.getItem('tarla_offline_state_v1');
+        if (cached) {
+          state = { ...structuredClone(seedState), ...JSON.parse(cached) };
+          renderAll();
+        }
+        const manualConfig = window.TARLA_FIREBASE_CONFIG || null;
+        if (typeof __firebase_config === 'undefined' && !manualConfig) {
+          setSyncBadge(false, 'حالت آفلاین و محلی فعال');
+          return;
+        }
+        const firebaseConfig = manualConfig || JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        const user = auth.currentUser;
+        if (!user) return;
+
+        cloudDocRef = doc(db, 'artifacts', appId, 'users', user.uid, 'tarla_store', 'main_state');
+        const snap = await getDoc(cloudDocRef);
+        if (snap.exists() && snap.data()?.data) {
+          state = JSON.parse(snap.data().data);
+          renderAll();
+        } else {
+          await persistState();
+        }
+
+        onSnapshot(cloudDocRef, (docSnap) => {
+          if (docSnap.exists() && docSnap.data()?.data) {
+            isRemoteUpdating = true;
+            state = JSON.parse(docSnap.data().data);
+            renderAll();
+            isRemoteUpdating = false;
+            setSyncBadge(true, 'همگام‌سازی ابری فعال');
+          }
+        }, () => setSyncBadge(false, 'قطع ارتباط ابری'));
+      } catch (e) {
+        setSyncBadge(false, 'حالت محلی فعال');
+      }
+    }
+
+    // ==================== توابع عمومی و کمکی ====================
+    const fmtNum = (n) => Number(n || 0).toLocaleString('fa-IR');
+    window.showToast = (msg) => {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3000);
+    };
+    window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+    function waLink(phone, text) {
+      let p = String(phone || '').replace(/\D/g, '');
+      if (p.startsWith('0')) p = '98' + p.slice(1);
+      return `https://wa.me/${p}?text=${encodeURIComponent(text)}`;
+    }
+
+    const pageTitles = {
+      dashboard: 'داشبورد مدیریتی',
+      gardens: 'پرونده باغات و باغداران (CRM)',
+      prescriptions: 'پایش میدانی و صدور نسخه گیاه‌پزشکی',
+      inventory: 'انبارداری هوشمند',
+      invoices: 'صدور فاکتور و حسابداری فروش',
+      calendar: 'تقویم فصلی اقلیم ارومیه',
+      assistant: 'دستیار هوشمند گیاه‌پزشکی',
+      settings: 'تنظیمات، پشتیبان‌گیری و خروجی اکسل',
+      guide: 'راهنمای استفاده و آموزش سامانه'
+    };
+
+    window.switchTab = (tab) => {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.getElementById('page-title').textContent = pageTitles[tab] || 'تارلا';
+
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        if (b.dataset.tab === tab) {
+          b.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition btn-gold shadow';
+        } else {
+          b.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-tarla-ivory/80 hover:bg-white/5 hover:text-tarla-champagne';
+        }
+      });
+      document.querySelectorAll('.m-nav-btn').forEach(b => {
+        b.className = b.dataset.tab === tab
+          ? 'm-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] shrink-0 text-tarla-dark btn-gold'
+          : 'm-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] shrink-0 text-tarla-ivory/75';
+      });
+      renderAll();
+    };
+
+    // ==================== رندر داشبورد ====================
+    function renderDashboard() {
+      const totalSales = state.invoices.reduce((s, i) => s + Number(i.total || 0), 0);
+      const totalDebt = state.invoices.reduce((s, i) => s + Number(i.debt || 0), 0);
+      const lowStock = state.inventory.filter(p => Number(p.stock) <= Number(p.minStock));
+      const followups = state.gardens.filter(g => g.nextVisit);
+
+      document.getElementById('dashboard-kpis').innerHTML = `
+        <div class="glass glass-hover rounded-2xl p-4"><div class="flex justify-between text-xs text-tarla-ivory/70 mb-2"><span>باغات ثبت‌شده</span><i data-lucide="trees" class="w-4 h-4 text-tarla-champagne"></i></div><div class="text-2xl font-extrabold">${fmtNum(state.gardens.length)}</div></div>
+        <div class="glass glass-hover rounded-2xl p-4"><div class="flex justify-between text-xs text-tarla-ivory/70 mb-2"><span>پیگیری‌های فعال</span><i data-lucide="bell" class="w-4 h-4 text-sky-300"></i></div><div class="text-2xl font-extrabold">${fmtNum(followups.length)}</div></div>
+        <div class="glass glass-hover rounded-2xl p-4"><div class="flex justify-between text-xs text-tarla-ivory/70 mb-2"><span>فروش کل (تومان)</span><i data-lucide="trending-up" class="w-4 h-4 text-emerald-300"></i></div><div class="text-lg sm:text-xl font-extrabold text-emerald-300">${fmtNum(totalSales)}</div></div>
+        <div class="glass glass-hover rounded-2xl p-4"><div class="flex justify-between text-xs text-tarla-ivory/70 mb-2"><span>مانده دفتری (تومان)</span><i data-lucide="wallet" class="w-4 h-4 text-rose-300"></i></div><div class="text-lg sm:text-xl font-extrabold text-rose-300">${fmtNum(totalDebt)}</div></div>
+        <div class="glass glass-hover rounded-2xl p-4 col-span-2 md:col-span-1"><div class="flex justify-between text-xs text-tarla-ivory/70 mb-2"><span>کالای رو به اتمام</span><i data-lucide="alert-triangle" class="w-4 h-4 text-amber-300"></i></div><div class="text-2xl font-extrabold text-amber-300">${fmtNum(lowStock.length)}</div></div>
+      `;
+
+      document.getElementById('dashboard-followups').innerHTML = followups.length ? followups.slice(0, 6).map(g => {
+        const msg = `سلام ${g.owner} عزیز، از طرف داروخانه گیاه‌پزشکی تارلا (خانم مهندس پرویشی) برای یادآوری پایش باغ ${g.crop} در منطقه ${g.region} پیام می‌دهیم. تماس: ${state.settings.phone}`;
+        return `
+          <div class="glass-dark rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div>
+              <div class="font-bold text-sm text-tarla-ivory">${g.owner} <span class="text-xs font-normal text-tarla-champagne">(${g.crop})</span></div>
+              <div class="text-xs text-tarla-ivory/65 mt-0.5">${g.region} • موعد پیگیری: <strong class="text-tarla-ivory">${g.nextVisit}</strong></div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <a href="tel:${g.phone}" class="bg-tarla-emerald hover:bg-tarla-forest border border-tarla-gold/30 px-3 py-1.5 rounded-lg text-xs flex items-center gap-1"><i data-lucide="phone" class="w-3.5 h-3.5"></i> تماس</a>
+              <a href="${waLink(g.phone, msg)}" target="_blank" class="bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-400/40 text-emerald-200 px-3 py-1.5 rounded-lg text-xs flex items-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> واتساپ</a>
+            </div>
+          </div>`;
+      }).join('') : `<p class="text-xs text-tarla-ivory/60 py-6 text-center">پیگیری ثبت نشده است.</p>`;
+
+      document.getElementById('dashboard-lowstock').innerHTML = lowStock.length ? lowStock.map(p => `
+        <div class="glass-dark rounded-xl p-3 flex items-center justify-between border border-amber-400/30">
+          <div>
+            <div class="text-xs font-bold text-tarla-ivory">${p.name}</div>
+            <div class="text-[11px] text-amber-300 mt-0.5">موجودی: ${fmtNum(p.stock)} ${p.unit} (حداقل: ${fmtNum(p.minStock)})</div>
+          </div>
+          <button onclick="quickRestock('${p.id}')" class="text-[11px] bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 px-2.5 py-1 rounded-lg">+ ورود بار</button>
+        </div>
+      `).join('') : `<p class="text-xs text-emerald-300 py-6 text-center">موجودی تمام کالاها در وضعیت مناسب است.</p>`;
+    }
+
+    // ==================== رندر باغات (CRM) ====================
+    function renderGardens() {
+      const q = (document.getElementById('garden-search')?.value || '').trim().toLowerCase();
+      const crop = document.getElementById('garden-crop-filter')?.value || 'all';
+      const list = state.gardens.filter(g => (!q || g.owner.toLowerCase().includes(q) || g.region.toLowerCase().includes(q) || g.phone.includes(q)) && (crop === 'all' || g.crop === crop));
+      document.getElementById('gardens-grid').innerHTML = list.map(g => {
+        const rxCount = state.prescriptions.filter(r => r.gardenId === g.id).length;
+        const invCount = state.invoices.filter(i => i.customerId === g.id).length;
+        return `
+          <div class="glass glass-hover rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between mb-2">
+                <div>
+                  <h3 class="font-bold text-base text-tarla-ivory">${g.owner}</h3>
+                  <p class="text-xs text-tarla-ivory/70 mt-0.5">${g.region}</p>
+                </div>
+                <span class="text-[11px] bg-tarla-dark/70 border border-tarla-gold/30 text-tarla-champagne px-2.5 py-1 rounded-full">${g.crop}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs glass-dark rounded-xl p-3 my-3">
+                <div><span class="text-tarla-ivory/55">تماس:</span> <span dir="ltr">${g.phone}</span></div>
+                <div><span class="text-tarla-ivory/55">مساحت:</span> ${g.area || '-'} هکتار</div>
+                <div><span class="text-tarla-ivory/55">نسخه‌ها:</span> ${fmtNum(rxCount)}</div>
+                <div><span class="text-tarla-ivory/55">فاکتورها:</span> ${fmtNum(invCount)}</div>
+              </div>
+              <p class="text-xs text-tarla-ivory/75">${g.notes || 'بدون یادداشت فنی'}</p>
+            </div>
+            <div class="flex gap-2 mt-4 pt-3 border-t border-tarla-gold/15">
+              <button onclick="openGardenEdit('${g.id}')" class="flex-1 bg-tarla-emerald hover:bg-tarla-forest border border-tarla-gold/30 py-2 rounded-xl text-xs font-semibold">ویرایش</button>
+              <button onclick="deleteGarden('${g.id}')" class="px-3 py-2 rounded-xl border border-rose-400/30 text-rose-300 hover:bg-rose-500/20 text-xs"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          </div>`;
+      }).join('') || `<p class="col-span-full text-center text-tarla-ivory/60 py-8">باغداری یافت نشد.</p>`;
+    }
+
+    window.openGardenModal = () => {
+      document.getElementById('garden-form').reset();
+      document.getElementById('g-id').value = '';
+      document.getElementById('garden-modal-title').textContent = 'ثبت باغدار جدید';
+      document.getElementById('garden-modal').classList.remove('hidden');
+    };
+    window.openGardenEdit = (id) => {
+      const g = state.gardens.find(x => x.id === id);
+      if (!g) return;
+      document.getElementById('g-id').value = g.id;
+      document.getElementById('g-owner').value = g.owner;
+      document.getElementById('g-phone').value = g.phone;
+      document.getElementById('g-region').value = g.region;
+      document.getElementById('g-crop').value = g.crop;
+      document.getElementById('g-area').value = g.area || '';
+      document.getElementById('g-next-visit').value = g.nextVisit || '';
+      document.getElementById('g-notes').value = g.notes || '';
+      document.getElementById('garden-modal-title').textContent = 'ویرایش پرونده باغدار';
+      document.getElementById('garden-modal').classList.remove('hidden');
+    };
+    window.deleteGarden = async (id) => {
+      state.gardens = state.gardens.filter(x => x.id !== id);
+      await persistState();
+      renderAll();
+      showToast('پرونده باغدار حذف شد.');
+    };
+    document.getElementById('garden-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('g-id').value;
+      const obj = {
+        id: id || 'g-' + Date.now(),
+        owner: document.getElementById('g-owner').value.trim(),
+        phone: document.getElementById('g-phone').value.trim(),
+        region: document.getElementById('g-region').value.trim(),
+        crop: document.getElementById('g-crop').value,
+        area: document.getElementById('g-area').value.trim(),
+        nextVisit: document.getElementById('g-next-visit').value.trim(),
+        notes: document.getElementById('g-notes').value.trim()
+      };
+      if (id) {
+        const i = state.gardens.findIndex(x => x.id === id);
+        if (i > -1) state.gardens[i] = obj;
+      } else {
+        state.gardens.unshift(obj);
+      }
+      await persistState();
+      closeModal('garden-modal');
+      renderAll();
+      showToast('اطلاعات باغدار ذخیره شد.');
+    });
+
+    // ==================== محاسبه‌گر و صدور نسخه ====================
+    window.calcSpray = () => {
+      const mode = document.getElementById('calc-mode').value;
+      const amount = Number(document.getElementById('calc-amount').value || 0);
+      const dose = Number(document.getElementById('calc-dose').value || 0);
+      const res = mode === 'tank' ? (amount / 1000) * dose : amount * dose;
+      document.getElementById('calc-result').textContent = Number(res.toFixed(2)).toLocaleString('fa-IR');
+    };
+
+    window.addRxItemRow = () => {
+      const c = document.getElementById('rx-items-container');
+      const div = document.createElement('div');
+      div.className = 'grid grid-cols-12 gap-2 items-center rx-item-row';
+      div.innerHTML = `
+        <input class="col-span-4 bg-tarla-dark/80 border border-tarla-gold/25 rounded-lg px-2 py-1.5 text-xs rx-i-name" placeholder="نام سم / کود" required />
+        <input class="col-span-3 bg-tarla-dark/80 border border-tarla-gold/25 rounded-lg px-2 py-1.5 text-xs rx-i-dose" placeholder="دوز مصرفی" />
+        <input class="col-span-2 bg-tarla-dark/80 border border-tarla-gold/25 rounded-lg px-2 py-1.5 text-xs rx-i-time" placeholder="زمان" />
+        <input class="col-span-2 bg-tarla-dark/80 border border-tarla-gold/25 rounded-lg px-2 py-1.5 text-xs rx-i-carens" placeholder="کارنس" />
+        <button type="button" onclick="this.parentElement.remove()" class="col-span-1 text-rose-300 text-center font-bold">×</button>
+      `;
+      c.appendChild(div);
+    };
+
+    function renderPrescriptions() {
+      const sel = document.getElementById('rx-garden-id');
+      sel.innerHTML = state.gardens.map(g => `<option value="${g.id}">${g.owner} — ${g.crop}</option>`).join('');
+      if (!document.querySelector('.rx-item-row')) addRxItemRow();
+      document.getElementById('rx-count-badge').textContent = `${fmtNum(state.prescriptions.length)} نسخه`;
+
+      document.getElementById('rx-list').innerHTML = state.prescriptions.map(rx => {
+        const g = state.gardens.find(x => x.id === rx.gardenId) || { owner: 'باغدار', phone: '', crop: '-', region: '-' };
+        const itemsText = (rx.items || []).map(it => `• ${it.name} | دوز: ${it.dose} | زمان: ${it.time} | کارنس: ${it.carens}`).join('\n');
+        const waMsg = `نسخه رسمی ${state.settings.name}\nشماره: ${rx.id} | تاریخ: ${rx.date}\nباغدار: ${g.owner} (${g.crop})\nتشخیص: ${rx.diagnosis}\n${itemsText}\nپایش بعدی: ${rx.nextDate || '-'}\n${state.settings.manager} - ${state.settings.phone}`;
+        return `
+          <div class="glass-dark rounded-xl p-4 space-y-2 border border-tarla-gold/20">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-mono text-tarla-champagne bg-tarla-emerald px-2 py-0.5 rounded">${rx.id}</span>
+              <span class="text-tarla-ivory/65">${rx.date}</span>
+            </div>
+            <div class="font-bold text-sm text-tarla-ivory">${g.owner} — <span class="text-tarla-champagne">${rx.diagnosis}</span></div>
+            <div class="text-xs text-tarla-ivory/80 whitespace-pre-line leading-6">${itemsText}</div>
+            <div class="flex flex-wrap gap-2 pt-2 border-t border-tarla-gold/15">
+              <button onclick="printRx('${rx.id}')" class="btn-gold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> چاپ / PDF</button>
+              <a href="${waLink(g.phone, waMsg)}" target="_blank" class="bg-emerald-600/30 border border-emerald-400/40 text-emerald-200 px-3 py-1.5 rounded-lg text-xs flex items-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> ارسال به واتساپ</a>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    document.getElementById('rx-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const items = [...document.querySelectorAll('.rx-item-row')].map(r => ({
+        name: r.querySelector('.rx-i-name').value.trim(),
+        dose: r.querySelector('.rx-i-dose').value.trim(),
+        time: r.querySelector('.rx-i-time').value.trim(),
+        carens: r.querySelector('.rx-i-carens').value.trim()
+      })).filter(x => x.name);
+
+      const gardenId = document.getElementById('rx-garden-id').value;
+      const nextDate = document.getElementById('rx-next-date').value.trim();
+      const rx = {
+        id: `RX-1405-${String(state.prescriptions.length + 1).padStart(2, '0')}`,
+        gardenId,
+        date: document.getElementById('rx-date').value.trim(),
+        diagnosis: document.getElementById('rx-diagnosis').value.trim(),
+        severity: document.getElementById('rx-severity').value,
+        items,
+        nextDate,
+        notes: document.getElementById('rx-notes').value.trim()
+      };
+      state.prescriptions.unshift(rx);
+      const g = state.gardens.find(x => x.id === gardenId);
+      if (g && nextDate) g.nextVisit = nextDate;
+      await persistState();
+      e.target.reset();
+      document.getElementById('rx-items-container').innerHTML = '';
+      addRxItemRow();
+      renderAll();
+      showToast('نسخه گیاه‌پزشکی با موفقیت ثبت شد.');
+    });
+
+    window.printRx = (id) => {
+      const rx = state.prescriptions.find(x => x.id === id);
+      if (!rx) return;
+      const g = state.gardens.find(x => x.id === rx.gardenId) || { owner: '-', phone: '-', region: '-', crop: '-' };
+      const rows = (rx.items || []).map((it, idx) => `<tr class="border-b"><td class="p-2">${idx+1}</td><td class="p-2 font-bold">${it.name}</td><td class="p-2">${it.dose}</td><td class="p-2">${it.time}</td><td class="p-2">${it.carens}</td></tr>`).join('');
+      document.getElementById('print-sheet').innerHTML = `
+        <div class="flex justify-between items-center border-b-2 border-[#0B3B2E] pb-4 mb-4">
+          <div>
+            <h2 class="text-xl font-extrabold"><span class="font-serifBrand tracking-widest mr-1">TARLA</span> | ${state.settings.name}</h2>
+            <p class="text-xs mt-1">مدیریت: ${state.settings.manager}</p>
+          </div>
+          <div class="text-left text-xs space-y-1"><div>شماره نسخه: <strong>${rx.id}</strong></div><div>تاریخ: <strong>${rx.date}</strong></div></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 bg-[#0B3B2E]/5 p-3 rounded-lg text-xs mb-4">
+          <div><strong>باغدار:</strong> ${g.owner}</div><div><strong>تماس:</strong> ${g.phone}</div>
+          <div><strong>منطقه:</strong> ${g.region}</div><div><strong>محصول:</strong> ${g.crop}</div>
+        </div>
+        <div class="mb-4 text-sm"><strong>تشخیص:</strong> ${rx.diagnosis} <span class="text-xs text-gray-600">(${rx.severity})</span></div>
+        <table class="w-full text-xs text-right border mb-4"><thead class="bg-[#0B3B2E] text-white"><tr><th class="p-2">#</th><th class="p-2">نام نهاده</th><th class="p-2">دوز مصرفی</th><th class="p-2">زمان مصرف</th><th class="p-2">کارنس</th></tr></thead><tbody>${rows}</tbody></table>
+        <p class="text-xs mb-6"><strong>توصیه کارشناس:</strong> ${rx.notes || 'رعایت دوز استاندارد و نکات ایمنی.'} | <strong>پایش بعدی:</strong> ${rx.nextDate || '-'}</p>
+        <div class="flex justify-between items-end pt-3 border-t text-xs">
+          <div><p>${state.settings.address}</p><p class="font-bold mt-1">تماس: ${state.settings.phone}</p></div>
+          <div class="text-center pl-4"><p class="font-bold mb-6">مهر و امضای مسئول فنی</p><p>${state.settings.manager}</p></div>
+        </div>`;
+      document.getElementById('print-overlay').classList.remove('hidden');
+    };
+
+    // ==================== انبارداری هوشمند ====================
+    function renderInventory() {
+      const totalValue = state.inventory.reduce((s, p) => s + (Number(p.stock) * Number(p.buyPrice || 0)), 0);
+      const lowCount = state.inventory.filter(p => Number(p.stock) > 0 && Number(p.stock) <= Number(p.minStock)).length;
+      const outCount = state.inventory.filter(p => Number(p.stock) <= 0).length;
+
+      document.getElementById('inventory-kpis').innerHTML = `
+        <div class="glass rounded-2xl p-4"><div class="text-xs text-tarla-ivory/70 mb-1">تعداد اقلام انبار</div><div class="text-2xl font-extrabold">${fmtNum(state.inventory.length)}</div></div>
+        <div class="glass rounded-2xl p-4"><div class="text-xs text-tarla-ivory/70 mb-1">ارزش کل انبار (خرید)</div><div class="text-lg font-extrabold text-tarla-champagne">${fmtNum(totalValue)} <span class="text-xs">تومان</span></div></div>
+        <div class="glass rounded-2xl p-4"><div class="text-xs text-tarla-ivory/70 mb-1">رو به اتمام</div><div class="text-2xl font-extrabold text-amber-300">${fmtNum(lowCount)}</div></div>
+        <div class="glass rounded-2xl p-4"><div class="text-xs text-tarla-ivory/70 mb-1">ناموجود</div><div class="text-2xl font-extrabold text-rose-300">${fmtNum(outCount)}</div></div>
+      `;
+
+      const q = (document.getElementById('inv-search')?.value || '').trim().toLowerCase();
+      const cat = document.getElementById('inv-cat-filter')?.value || 'all';
+      const st = document.getElementById('inv-stock-filter')?.value || 'all';
+
+      const rows = state.inventory.filter(p => {
+        const matchQ = !q || p.name.toLowerCase().includes(q) || (p.brand || '').toLowerCase().includes(q);
+        const matchCat = cat === 'all' || p.category === cat;
+        const isOut = p.stock <= 0, isLow = p.stock > 0 && p.stock <= p.minStock;
+        const matchSt = st === 'all' || (st === 'out' && isOut) || (st === 'low' && isLow) || (st === 'in' && !isOut && !isLow);
+        return matchQ && matchCat && matchSt;
+      });
+
+      document.getElementById('inventory-tbody').innerHTML = rows.map(p => {
+        let badge = `<span class="text-[11px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full">موجود</span>`;
+        if (p.stock <= 0) badge = `<span class="text-[11px] bg-rose-500/20 text-rose-300 px-2 py-0.5 rounded-full">ناموجود</span>`;
+        else if (p.stock <= p.minStock) badge = `<span class="text-[11px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full">رو به اتمام</span>`;
+        return `
+          <tr class="hover:bg-white/5 transition">
+            <td class="p-3.5"><div class="font-bold text-tarla-ivory">${p.name}</div><div class="text-[11px] text-tarla-ivory/60">${p.brand || '-'}</div></td>
+            <td class="p-3.5 text-xs">${p.category}</td>
+            <td class="p-3.5 font-bold">${fmtNum(p.stock)} ${p.unit}</td>
+            <td class="p-3.5 text-xs">${fmtNum(p.buyPrice)}</td>
+            <td class="p-3.5 font-semibold text-tarla-champagne">${fmtNum(p.sellPrice)}</td>
+            <td class="p-3.5">${badge}</td>
+            <td class="p-3.5">
+              <div class="flex items-center justify-center gap-1.5">
+                <button onclick="quickRestock('${p.id}')" title="ورود بار" class="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 px-2.5 py-1 rounded-lg text-xs">+ بار</button>
+                <button onclick="openProductEdit('${p.id}')" class="p-1.5 rounded-lg border border-tarla-gold/25 hover:bg-white/10"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
+                <button onclick="deleteProduct('${p.id}')" class="p-1.5 rounded-lg border border-rose-400/25 text-rose-300 hover:bg-rose-500/20"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    window.openProductModal = () => {
+      document.getElementById('product-form').reset();
+      document.getElementById('p-id').value = '';
+      document.getElementById('product-modal-title').textContent = 'ثبت کالای جدید';
+      document.getElementById('product-modal').classList.remove('hidden');
+    };
+    window.openProductEdit = (id) => {
+      const p = state.inventory.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('p-id').value = p.id;
+      document.getElementById('p-name').value = p.name;
+      document.getElementById('p-brand').value = p.brand || '';
+      document.getElementById('p-category').value = p.category;
+      document.getElementById('p-unit').value = p.unit;
+      document.getElementById('p-stock').value = p.stock;
+      document.getElementById('p-min-stock').value = p.minStock;
+      document.getElementById('p-buy-price').value = p.buyPrice;
+      document.getElementById('p-sell-price').value = p.sellPrice;
+      document.getElementById('product-modal-title').textContent = 'ویرایش کالا';
+      document.getElementById('product-modal').classList.remove('hidden');
+    };
+    window.quickRestock = async (id) => {
+      const p = state.inventory.find(x => x.id === id);
+      if (!p) return;
+      p.stock = Number(p.stock) + 10;
+      await persistState();
+      renderAll();
+      showToast(`۱۰ ${p.unit} به موجودی ${p.name} اضافه شد.`);
+    };
+    window.deleteProduct = async (id) => {
+      state.inventory = state.inventory.filter(x => x.id !== id);
+      await persistState();
+      renderAll();
+      showToast('کالا از انبار حذف شد.');
+    };
+    document.getElementById('product-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('p-id').value;
+      const obj = {
+        id: id || 'p-' + Date.now(),
+        name: document.getElementById('p-name').value.trim(),
+        brand: document.getElementById('p-brand').value.trim(),
+        category: document.getElementById('p-category').value,
+        unit: document.getElementById('p-unit').value,
+        stock: Number(document.getElementById('p-stock').value),
+        minStock: Number(document.getElementById('p-min-stock').value || 5),
+        buyPrice: Number(document.getElementById('p-buy-price').value || 0),
+        sellPrice: Number(document.getElementById('p-sell-price').value || 0)
+      };
+      if (id) {
+        const i = state.inventory.findIndex(x => x.id === id);
+        if (i > -1) state.inventory[i] = obj;
+      } else {
+        state.inventory.unshift(obj);
+      }
+      await persistState();
+      closeModal('product-modal');
+      renderAll();
+      showToast('اطلاعات کالا در انبار ذخیره شد.');
+    });
+
+    // ==================== صدور فاکتور و کسر خودکار انبار ====================
+    function populateInvoiceCustomerSelect() {
+      const sel = document.getElementById('inv-customer-select');
+      sel.innerHTML = state.gardens.map(g => `<option value="${g.id}">${g.owner} (${g.crop})</option>`).join('') + `<option value="walkin">-- مشتری گذری --</option>`;
+      sel.onchange = () => document.getElementById('walkin-name-box').classList.toggle('hidden', sel.value !== 'walkin');
+    }
+
+    window.addInvoiceItemRow = () => {
+      const c = document.getElementById('invoice-items-container');
+      const div = document.createElement('div');
+      div.className = 'grid grid-cols-12 gap-2 items-center inv-row';
+      const opts = state.inventory.map(p => `<option value="${p.id}" data-price="${p.sellPrice}">${p.name} (موجود: ${p.stock})</option>`).join('');
+      div.innerHTML = `
+        <select onchange="calcInvoiceTotals()" class="col-span-6 bg-tarla-dark/80 border border-tarla-gold/25 rounded-lg px-2 py-1.5 text-xs inv-r-prod">${opts}</select>
+        <input type="number" value="1" min="0.5" step="0.5" oninput="calcInvoiceTotals()" class="col-span-2 bg-tarla-dark/80 border border-tarla-gold/25 rounded-lg px-2 py-1.5 text-xs inv-r-qty" />
+        <span class="col-span-3 text-[11px] text-tarla-champagne inv-r-sum">۰</span>
+        <button type="button" onclick="this.parentElement.remove();calcInvoiceTotals()" class="col-span-1 text-rose-300 font-bold">×</button>
+      `;
+      c.appendChild(div);
+      calcInvoiceTotals();
+    };
+
+    window.togglePartialPaid = () => {
+      const t = document.getElementById('inv-payment-type').value;
+      document.getElementById('partial-paid-box').classList.toggle('hidden', t !== 'جزئی');
+      calcInvoiceTotals();
+    };
+
+    window.calcInvoiceTotals = () => {
+      let sub = 0;
+      document.querySelectorAll('.inv-row').forEach(r => {
+        const prodId = r.querySelector('.inv-r-prod').value;
+        const p = state.inventory.find(x => x.id === prodId);
+        const qty = Number(r.querySelector('.inv-r-qty').value || 0);
+        const line = (p ? p.sellPrice : 0) * qty;
+        sub += line;
+        r.querySelector('.inv-r-sum').textContent = fmtNum(line);
+      });
+      const disc = Number(document.getElementById('inv-discount').value || 0);
+      const total = Math.max(0, sub - disc);
+      const pType = document.getElementById('inv-payment-type').value;
+      let paid = total;
+      if (pType === 'دفتری') paid = 0;
+      if (pType === 'جزئی') paid = Number(document.getElementById('inv-paid-amount').value || 0);
+      const debt = Math.max(0, total - paid);
+
+      document.getElementById('inv-subtotal').textContent = fmtNum(sub) + ' تومان';
+      document.getElementById('inv-total').textContent = fmtNum(total) + ' تومان';
+      document.getElementById('inv-debt').textContent = fmtNum(debt) + ' تومان';
+      return { sub, disc, total, paid, debt };
+    };
+
+    function renderInvoices() {
+      populateInvoiceCustomerSelect();
+      const invContainer = document.getElementById('invoice-items-container');
+      if (invContainer && invContainer.children.length === 0 && state.inventory.length) addInvoiceItemRow();
+      const flt = document.getElementById('invoice-filter').value;
+      const list = state.invoices.filter(i => flt === 'all' || (flt === 'settled' && i.debt <= 0) || (flt === 'debt' && i.debt > 0));
+
+      document.getElementById('invoices-list').innerHTML = list.map(inv => {
+        const msg = `فاکتور فروش ${state.settings.name}\nشماره: ${inv.id} | تاریخ: ${inv.date}\nمشتری: ${inv.customerName}\nمبلغ کل: ${fmtNum(inv.total)} تومان\nوضعیت: ${inv.debt > 0 ? 'مانده بدهی: ' + fmtNum(inv.debt) + ' تومان' : 'تسویه‌شده'}\nتماس: ${state.settings.phone}`;
+        return `
+          <div class="glass-dark rounded-xl p-4 space-y-2 border ${inv.debt > 0 ? 'border-rose-400/30' : 'border-tarla-gold/20'}">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-mono text-tarla-champagne bg-tarla-emerald px-2 py-0.5 rounded">${inv.id}</span>
+              <span class="text-tarla-ivory/65">${inv.date}</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <div class="font-bold text-sm">${inv.customerName}</div>
+              <div class="text-sm font-extrabold text-tarla-champagne">${fmtNum(inv.total)} تومان</div>
+            </div>
+            <div class="text-xs flex justify-between text-tarla-ivory/75">
+              <span>${inv.items.length} قلم کالا • ${inv.paymentType}</span>
+              <span class="${inv.debt > 0 ? 'text-rose-300 font-bold' : 'text-emerald-300'}">${inv.debt > 0 ? 'بدهی: ' + fmtNum(inv.debt) + ' ت' : 'تسویه‌شده'}</span>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2 border-t border-tarla-gold/15">
+              <button onclick="printInvoice('${inv.id}')" class="btn-gold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> چاپ فاکتور</button>
+              ${inv.debt > 0 ? `<button onclick="settleInvoice('${inv.id}')" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 px-3 py-1.5 rounded-lg text-xs">تسویه حساب</button>` : ''}
+              ${inv.customerPhone ? `<a href="${waLink(inv.customerPhone, msg)}" target="_blank" class="bg-tarla-emerald border border-tarla-gold/30 px-3 py-1.5 rounded-lg text-xs flex items-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> واتساپ</a>` : ''}
+            </div>
+          </div>`;
+      }).join('') || `<p class="text-xs text-center text-tarla-ivory/60 py-8">فاکتوری یافت نشد.</p>`;
+    }
+
+    document.getElementById('invoice-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const custSel = document.getElementById('inv-customer-select').value;
+      const g = state.gardens.find(x => x.id === custSel);
+      const customerName = custSel === 'walkin' ? (document.getElementById('inv-walkin-name').value.trim() || 'مشتری گذری') : (g?.owner || 'مشتری');
+      const items = [];
+      document.querySelectorAll('.inv-row').forEach(r => {
+        const pid = r.querySelector('.inv-r-prod').value;
+        const p = state.inventory.find(x => x.id === pid);
+        const qty = Number(r.querySelector('.inv-r-qty').value || 0);
+        if (p && qty > 0) {
+          items.push({ productId: p.id, name: p.name, qty, price: p.sellPrice, unit: p.unit });
+          p.stock = Math.max(0, Number(p.stock) - qty); // کسر خودکار از انبار
+        }
+      });
+      if (!items.length) return showToast('لطفاً حداقل یک کالا اضافه کنید.');
+      const totals = calcInvoiceTotals();
+      state.invoices.unshift({
+        id: `INV-1405-${101 + state.invoices.length}`,
+        date: document.getElementById('inv-date').value.trim(),
+        customerId: custSel,
+        customerName,
+        customerPhone: g?.phone || '',
+        items,
+        discount: totals.disc,
+        total: totals.total,
+        paymentType: document.getElementById('inv-payment-type').value,
+        paidAmount: totals.paid,
+        debt: totals.debt
+      });
+      await persistState();
+      e.target.reset();
+      document.getElementById('invoice-items-container').innerHTML = '';
+      addInvoiceItemRow();
+      renderAll();
+      showToast('فاکتور ثبت شد و موجودی انبار به‌صورت خودکار کسر گردید.');
+    });
+
+    window.settleInvoice = async (id) => {
+      const inv = state.invoices.find(x => x.id === id);
+      if (!inv) return;
+      inv.paidAmount = inv.total;
+      inv.debt = 0;
+      inv.paymentType = 'تسویه‌شده';
+      await persistState();
+      renderAll();
+      showToast(`فاکتور ${id} تسویه شد.`);
+    };
+
+    window.printInvoice = (id) => {
+      const inv = state.invoices.find(x => x.id === id);
+      if (!inv) return;
+      const rows = inv.items.map((it, idx) => `<tr class="border-b"><td class="p-2">${idx+1}</td><td class="p-2 font-bold">${it.name}</td><td class="p-2">${fmtNum(it.qty)} ${it.unit}</td><td class="p-2">${fmtNum(it.price)}</td><td class="p-2 font-bold">${fmtNum(it.qty * it.price)}</td></tr>`).join('');
+      document.getElementById('print-sheet').innerHTML = `
+        <div class="flex justify-between items-center border-b-2 border-[#0B3B2E] pb-4 mb-4">
+          <div><h2 class="text-xl font-extrabold"><span class="font-serifBrand tracking-widest mr-1">TARLA</span> | ${state.settings.name}</h2><p class="text-xs mt-1">مدیریت: ${state.settings.manager}</p></div>
+          <div class="text-left text-xs"><div>شماره فاکتور: <strong>${inv.id}</strong></div><div>تاریخ: <strong>${inv.date}</strong></div></div>
+        </div>
+        <div class="bg-[#0B3B2E]/5 p-3 rounded-lg text-xs mb-4 flex justify-between"><div><strong>خریدار:</strong> ${inv.customerName}</div><div><strong>وضعیت:</strong> ${inv.debt > 0 ? 'دفتری / مانده‌دار' : 'تسویه‌شده'}</div></div>
+        <table class="w-full text-xs text-right border mb-4"><thead class="bg-[#0B3B2E] text-white"><tr><th class="p-2">#</th><th class="p-2">شرح کالا</th><th class="p-2">تعداد</th><th class="p-2">فی (تومان)</th><th class="p-2">جمع (تومان)</th></tr></thead><tbody>${rows}</tbody></table>
+        <div class="text-sm space-y-1 bg-[#0B3B2E]/5 p-3 rounded-lg mb-6">
+          <div class="flex justify-between"><span>تخفیف:</span><span>${fmtNum(inv.discount)} تومان</span></div>
+          <div class="flex justify-between font-extrabold text-base"><span>مبلغ کل:</span><span>${fmtNum(inv.total)} تومان</span></div>
+          <div class="flex justify-between text-xs"><span>مانده حساب:</span><span>${fmtNum(inv.debt)} تومان</span></div>
+        </div>
+        <div class="flex justify-between items-end pt-3 border-t text-xs">
+          <div><p>${state.settings.address}</p><p class="font-bold mt-1">تماس: ${state.settings.phone}</p></div>
+          <div class="text-center pl-4"><p class="font-bold mb-6">مهر و امضای فروشنده</p><p>${state.settings.manager}</p></div>
+        </div>`;
+      document.getElementById('print-overlay').classList.remove('hidden');
+    };
+
+    // ==================== تقویم، تنظیمات، پشتیبان‌گیری و اکسل ====================
+    function renderCalendar() {
+      document.getElementById('calendar-grid').innerHTML = seasonalData.map(s => `
+        <div class="glass rounded-2xl p-5 bg-gradient-to-br ${s.color}">
+          <div class="flex items-center gap-2 mb-3 pb-2 border-b border-tarla-gold/25"><i data-lucide="${s.icon}" class="w-5 h-5 text-tarla-champagne"></i><h3 class="font-bold text-sm text-tarla-ivory">${s.title}</h3></div>
+          <ul class="space-y-2 text-xs text-tarla-ivory/90">${s.tasks.map(t => `<li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-tarla-champagne shrink-0"></i><span>${t}</span></li>`).join('')}</ul>
+        </div>`).join('');
+    }
+
+    function renderSettings() {
+      const s = state.settings || seedState.settings;
+      const nameEl = document.getElementById('set-name');
+      const mgrEl = document.getElementById('set-manager');
+      const phoneEl = document.getElementById('set-phone');
+      const addrEl = document.getElementById('set-address');
+      if (nameEl && document.activeElement !== nameEl) nameEl.value = s.name || '';
+      if (mgrEl && document.activeElement !== mgrEl) mgrEl.value = s.manager || '';
+      if (phoneEl && document.activeElement !== phoneEl) phoneEl.value = s.phone || '';
+      if (addrEl && document.activeElement !== addrEl) addrEl.value = s.address || '';
+
+      const sideMgr = document.getElementById('sidebar-manager');
+      const sidePhone = document.getElementById('sidebar-phone');
+      if (sideMgr) sideMgr.textContent = `مدیریت: ${s.manager || 'خانم مهندس پرویشی'}`;
+      if (sidePhone) sidePhone.textContent = s.phone || '۰۹۱۴۹۶۸۰۰۱۷';
+    }
+
+    document.getElementById('settings-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      state.settings = {
+        name: document.getElementById('set-name').value.trim() || seedState.settings.name,
+        manager: document.getElementById('set-manager').value.trim() || seedState.settings.manager,
+        phone: document.getElementById('set-phone').value.trim() || seedState.settings.phone,
+        address: document.getElementById('set-address').value.trim() || seedState.settings.address
+      };
+      await persistState();
+      renderAll();
+      showToast('اطلاعات سربرگ داروخانه ذخیره شد.');
+    });
+
+    window.downloadBackupJSON = () => {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `tarla-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('فایل پشتیبان JSON دانلود شد.');
+      } catch (err) {
+        console.error(err);
+        showToast('خطا در ایجاد فایل پشتیبان.');
+      }
+    };
+
+    window.restoreBackupJSON = async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+        state = {
+          ...structuredClone(seedState),
+          ...parsed,
+          settings: { ...seedState.settings, ...(parsed.settings || {}) },
+          gardens: Array.isArray(parsed.gardens) ? parsed.gardens : seedState.gardens,
+          inventory: Array.isArray(parsed.inventory) ? parsed.inventory : seedState.inventory,
+          prescriptions: Array.isArray(parsed.prescriptions) ? parsed.prescriptions : seedState.prescriptions,
+          invoices: Array.isArray(parsed.invoices) ? parsed.invoices : seedState.invoices,
+          guideChecked: Array.isArray(parsed.guideChecked) ? parsed.guideChecked : []
+        };
+        await persistState();
+        renderAll();
+        showToast('اطلاعات از فایل پشتیبان بازیابی شد.');
+      } catch (err) {
+        console.error(err);
+        showToast('فایل پشتیبان نامعتبر است.');
+      } finally {
+        event.target.value = '';
+      }
+    };
+
+    window.exportCSV = (type) => {
+      let headers = [];
+      let rows = [];
+      if (type === 'gardens') {
+        headers = ['شناسه', 'نام باغدار', 'تماس', 'منطقه', 'محصول', 'مساحت', 'پیگیری بعدی'];
+        rows = state.gardens.map(g => [g.id, g.owner, g.phone, g.region, g.crop, g.area || '', g.nextVisit || '']);
+      } else if (type === 'inventory') {
+        headers = ['شناسه', 'نام محصول', 'برند', 'دسته‌بندی', 'واحد', 'موجودی', 'قیمت خرید', 'قیمت فروش'];
+        rows = state.inventory.map(p => [p.id, p.name, p.brand || '', p.category, p.unit, p.stock, p.buyPrice, p.sellPrice]);
+      } else if (type === 'invoices') {
+        headers = ['شماره فاکتور', 'تاریخ', 'خریدار', 'نوع پرداخت', 'جمع کل', 'پرداخت‌شده', 'مانده بدهی'];
+        rows = state.invoices.map(i => [i.id, i.date, i.customerName, i.paymentType, i.total, i.paidAmount, i.debt]);
+      }
+      const escapeCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = '\uFEFF' + [headers.map(escapeCell).join(','), ...rows.map(r => r.map(escapeCell).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tarla-${type}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('فایل اکسل (CSV) آماده شد.');
+    };
+
+    window.setAiPrompt = (text) => {
+      const inp = document.getElementById('assistant-input');
+      if (inp) {
+        inp.value = text;
+        inp.focus();
+      }
+    };
+
+    document.getElementById('assistant-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('assistant-input');
+      const btn = document.getElementById('assistant-btn');
+      const outBox = document.getElementById('assistant-output-box');
+      const outText = document.getElementById('assistant-output-text');
+      const prompt = (input.value || '').trim();
+      if (!prompt) return showToast('لطفاً ابتدا علائم یا پرسش خود را بنویسید.');
+
+      btn.disabled = true;
+      btn.classList.add('opacity-70');
+      outBox.classList.remove('hidden');
+      outText.textContent = 'در حال تحلیل علمی علائم...';
+
+      try {
+        const apiKey = window.TARLA_GEMINI_API_KEY || localStorage.getItem('tarla_gemini_api_key') || '';
+        if (!apiKey) {
+          outText.textContent =
+            'برای دریافت پاسخ آنلاین از مدل Gemini، کلید API را در localStorage با کلید tarla_gemini_api_key ذخیره کنید.\n\n' +
+            'راهنمای اولیه آفلاین برای اقلیم ارومیه:\n' +
+            '• زردی برگ با رگبرگ سبز: احتمال کلروز ناشی از کمبود آهن در خاک‌های آهکی یا آبیاری سنگین.\n' +
+            '• پوشش پودری سفید: بررسی سفیدک پودری و تنظیم تهویه/تراکم شاخه‌ها.\n' +
+            '• آفات میوه: پایش با تله فرومونی و ثبت نسخه نهایی توسط مسئول فنی.';
+          return;
+        }
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [{
+                text: `شما دستیار گیاه‌پزشکی داروخانه تارلا در ارومیه هستید. به زبان فارسی دقیق، کوتاه و علمی پاسخ دهید:\n${prompt}`
+              }]
+            }]
+          })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        outText.textContent = reply || 'پاسخی از سرویس دریافت نشد.';
+      } catch (err) {
+        console.error(err);
+        outText.textContent = 'خطا در ارتباط با سرویس هوش مصنوعی. لطفاً اتصال اینترنت را بررسی کنید.';
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-70');
+      }
+    });
+
+    // ==================== راهنمای استفاده تعاملی ====================
+    const guideChecklistItems = [
+      'بررسی و تایید اطلاعات سربرگ داروخانه (نام، مدیریت، تماس و آدرس ارومیه)',
+      'ثبت موجودی اولیه سموم، کودها و ریزمغذی‌ها در بخش انبارداری',
+      'وارد کردن پرونده باغداران فعال مناطق ارومیه و تاریخ پیگیری بعدی',
+      'آزمایش محاسبه‌گر سم و کود برای تانکر ۱۰۰۰ و ۲۰۰۰ لیتری',
+      'صدور یک نسخه آزمایشی و بررسی خروجی چاپ/PDF و واتساپ',
+      'دریافت اولین فایل پشتیبان JSON برای اطمینان از امنیت اطلاعات'
+    ];
+
+    const guideFaqItems = [
+      {
+        q: 'آیا اطلاعات بعد از بستن مرورگر یا خاموش شدن سیستم باقی می‌ماند؟',
+        a: 'بله؛ وقتی همگام‌سازی ابری فعال باشد داده‌ها در فضای ابری ذخیره می‌شوند و در حالت محلی نیز در مرورگر حفظ می‌گردند. برای اطمینان بیشتر، پشتیبان JSON هفتگی بگیرید.'
+      },
+      {
+        q: 'با ثبت فاکتور فروش، موجودی انبار چطور تغییر می‌کند؟',
+        a: 'به محض ثبت فاکتور، مقدار هر کالا به‌صورت خودکار از موجودی انبار کسر می‌شود و اگر موجودی به حد هشدار برسد، در داشبورد و انبار نمایش داده می‌شود.'
+      },
+      {
+        q: 'چطور نسخه را بدون خطا برای باغدار در واتساپ بفرستم؟',
+        a: 'در بخش «پایش و صدور نسخه»، روی دکمه «ارسال به واتساپ» کنار نسخه موردنظر بزنید تا متن شامل تشخیص، دوز، دوره کارنس و شماره ۰۹۱۴۹۶۸۰۰۱۷ آماده شود.'
+      },
+      {
+        q: 'اگر باغدار بخواهد خودش گزارش بفرستد چه کار کند؟',
+        a: 'از باغدار بخواهید عکس واضح برگ/میوه، نام منطقه و نوع محصول را در واتساپ ارسال کند تا کارشناس در سامانه ثبت و نسخه صادر نماید.'
+      },
+      {
+        q: 'چرا اطلاعات روی گوشی و کامپیوتر گاهی متفاوت دیده می‌شود؟',
+        a: 'اگر یکی از دستگاه‌ها در حالت آفلاین یا بدون اتصال ابری باز شده باشد، همگام‌سازی انجام نمی‌شود. پس از اتصال اینترنت، صفحه را تازه کنید یا از دکمه بازیابی JSON استفاده نمایید.'
+      }
+    ];
+
+    function renderGuide() {
+      if (!Array.isArray(state.guideChecked)) state.guideChecked = [];
+      const checklistEl = document.getElementById('guide-checklist');
+      if (checklistEl) {
+        checklistEl.innerHTML = guideChecklistItems.map((label, idx) => {
+          const checked = state.guideChecked.includes(idx);
+          return `
+            <label class="glass-dark rounded-xl p-3.5 border ${checked ? 'border-emerald-400/50' : 'border-tarla-gold/20'} flex items-start gap-3 cursor-pointer transition">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleGuideCheck(${idx})" class="mt-1 accent-[#D4AF62] w-4 h-4 shrink-0" />
+              <span class="${checked ? 'line-through text-tarla-ivory/60' : 'text-tarla-ivory'} leading-6">${label}</span>
+            </label>`;
+        }).join('');
+        const prog = document.getElementById('guide-checklist-progress');
+        if (prog) prog.textContent = `${fmtNum(state.guideChecked.length)} از ${fmtNum(guideChecklistItems.length)} تکمیل‌شده`;
+      }
+      renderFaq();
+    }
+
+    window.toggleGuideCheck = async (idx) => {
+      if (!Array.isArray(state.guideChecked)) state.guideChecked = [];
+      if (state.guideChecked.includes(idx)) {
+        state.guideChecked = state.guideChecked.filter(i => i !== idx);
+      } else {
+        state.guideChecked.push(idx);
+      }
+      await persistState();
+      renderGuide();
+    };
+
+    window.renderFaq = () => {
+      const box = document.getElementById('faq-accordion');
+      if (!box) return;
+      const q = (document.getElementById('faq-search')?.value || '').trim().toLowerCase();
+      const filtered = guideFaqItems.filter(item => !q || item.q.toLowerCase().includes(q) || item.a.toLowerCase().includes(q));
+      box.innerHTML = filtered.length ? filtered.map((item, i) => `
+        <div class="glass-dark rounded-xl border border-tarla-gold/20 overflow-hidden">
+          <button type="button" onclick="toggleFaqItem(${i})" class="w-full px-4 py-3.5 text-right flex items-center justify-between gap-3 text-xs sm:text-sm font-bold text-tarla-champagne hover:bg-white/5 transition">
+            <span>${item.q}</span>
+            <i id="faq-icon-${i}" data-lucide="chevron-down" class="w-4 h-4 shrink-0 transition-transform"></i>
+          </button>
+          <div id="faq-body-${i}" class="hidden px-4 pb-4 text-xs sm:text-sm text-tarla-ivory/85 leading-7 border-t border-tarla-gold/10 pt-2.5">${item.a}</div>
+        </div>
+      `).join('') : `<p class="text-xs text-tarla-ivory/60 text-center py-4">موردی با این عبارت پیدا نشد.</p>`;
+      lucide.createIcons();
+    };
+
+    window.toggleFaqItem = (i) => {
+      const body = document.getElementById(`faq-body-${i}`);
+      const icon = document.getElementById(`faq-icon-${i}`);
+      if (!body) return;
+      const opening = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !opening);
+      if (icon) icon.style.transform = opening ? 'rotate(180deg)' : 'rotate(0deg)';
+    };
+
+    window.copyFarmerGuide = () => {
+      const text = `راهنمای استفاده از نسخه ${state.settings.name}\n1. دوز مصرفی و زمان سم‌پاشی را دقیق رعایت کنید.\n2. دوره کارنس (PHI) را پیش از برداشت در نظر بگیرید.\n3. برای گزارش آفت جدید، عکس واضح برگ/میوه و نام منطقه بفرستید.\nمدیریت: ${state.settings.manager} | تماس: ${state.settings.phone}`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('متن راهنمای واتساپ برای باغدار کپی شد.');
+    };
+
+    function renderAll() {
+      renderDashboard();
+      renderGardens();
+      renderPrescriptions();
+      renderInventory();
+      renderInvoices();
+      renderCalendar();
+      renderSettings();
+      renderGuide();
+      lucide.createIcons();
+    }
+
+    // رویدادهای جستجو و فیلتر
+    document.querySelectorAll('.nav-btn, .m-nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.getElementById('garden-search').addEventListener('input', renderGardens);
+    document.getElementById('garden-crop-filter').addEventListener('change', renderGardens);
+    document.getElementById('inv-search').addEventListener('input', renderInventory);
+    document.getElementById('inv-cat-filter').addEventListener('change', renderInventory);
+    document.getElementById('inv-stock-filter').addEventListener('change', renderInventory);
+
+    window.onload = () => {
+      switchTab('dashboard');
+      initCloudSync();
+    };
+  </script>
+</body>
+</html>
